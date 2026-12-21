@@ -9,9 +9,8 @@ type Range<From extends number, To extends number> =
 export type TombolaNumber = Range<1, 90>;
 
 type FixedLengthArray<T, N extends number, R extends T[] = []> = R['length'] extends N ? R : FixedLengthArray<T, N, [T, ...R]>;
-const NUM_PER_BOARD = 15;
 
-export type Board = FixedLengthArray<TombolaNumber, typeof NUM_PER_BOARD>;
+export type Board = FixedLengthArray<TombolaNumber, 15>;
 
 /** 6 boards covering every number 1..90 exactly once. */
 export type Sheet = readonly [Board, Board, Board, Board, Board, Board];
