@@ -16,7 +16,7 @@ export function shuffle<T>(items: readonly T[]): T[] {
 
 /**
  *  Shuffles an array of items in place
- * 
+ *
  * @param items The array of items to shuffle.
  * @returns The same array with the items shuffled.
  */

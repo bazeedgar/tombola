@@ -10,13 +10,11 @@ const MAX_NUM_PER_COL = 3;
 const NUM_BOARDS_PER_SHEET = 6;
 const NUM_PER_BOARD = ROWS * NUM_PER_ROW;
 
-
-
 /**
  * Returns the column index for a given Tombola number.
- * 
+ *
  * 1..9 -> 0, 10..19 -> 1, ..., 80..90 -> 8
- * 
+ *
  * @param n The Tombola number.
  * @returns The column index (0-8).
  */
@@ -24,7 +22,7 @@ const columnOf = (n: TombolaNumber): number => (n === 90 ? 8 : Math.floor(n / 10
 
 /**
  * Given a column index, returns the array of numbers that belong to that column.
- * 
+ *
  * @param col The column index (0-8).
  * @returns The array of numbers in the specified column.
  */
@@ -36,12 +34,12 @@ function columnNumbers(col: number): TombolaNumber[] {
 
 /**
  * Validates a Tombola board.
- * 
+ *
  * A valid board must satisfy the following conditions:
  *  - 15 unique integers in the range 1..90
  *  - each row (5 elements) strictly ascending by column (no two in same column)
  *  - each column holds 1-3 numbers, ascending top to bottom
- * 
+ *
  * @param board The Tombola board to validate.
  * @returns True if the board is valid, false otherwise.
  */
@@ -71,12 +69,12 @@ export function validateBoard(board: Board): boolean {
 
 /**
  * Validates a Tombola sheet.
- * 
+ *
  * A valid sheet must satisfy the following conditions:
  *  - Contains exactly NUM_BOARDS_PER_SHEET boards
  *  - Each board is valid
  *  - All 90 numbers appear exactly once across the sheet
- * 
+ *
  * @param sheet The Tombola sheet to validate.
  * @returns True if the sheet is valid, false otherwise.
  */
@@ -90,7 +88,7 @@ export function validateSheet(sheet: Sheet): boolean {
  * Generates random column counts for a Tombola board.
  * Each column will have between 1 and MAX_NUM_PER_COL numbers.
  * The total number of numbers will be NUM_PER_BOARD.
- * 
+ *
  * @returns An array of length COLS with the count of numbers in each column.
  */
 function randomColumnCounts(): number[] {
@@ -105,13 +103,17 @@ function randomColumnCounts(): number[] {
 // Precomputed subsets of row indices for 1, 2, or 3 numbers in a column.
 const ROW_SUBSETS: Record<number, number[][]> = {
     1: [[0], [1], [2]],
-    2: [[0, 1], [0, 2], [1, 2]],
+    2: [
+        [0, 1],
+        [0, 2],
+        [1, 2],
+    ],
     3: [[0, 1, 2]],
 };
 
 /**
  * Places numbers in columns according to the given counts.
- * 
+ *
  * @param counts Array of length COLS with the count of numbers in each column.
  * @returns A 2D array where placement[col] contains the row indices for that column, or null if no valid placement exists.
  */
@@ -137,7 +139,7 @@ function placeColumns(counts: readonly number[]): number[][] | null {
 
 /**
  * Builds a board from the given picks and placement.
- * 
+ *
  * @param picks Array of numbers picked for each column.
  * @param placement Array of row indices for each column.
  * @returns A flattened board.
@@ -152,7 +154,7 @@ function buildBoard(picks: TombolaNumber[][], placement: number[][]): Board {
 
 /**
  * Generates an infinite sequence of random boards.
- * 
+ *
  * @returns A generator yielding boards.
  */
 export function* generateBoard(): Generator<Board, never, void> {
@@ -162,7 +164,9 @@ export function* generateBoard(): Generator<Board, never, void> {
         if (!placement) throw new Error(`no row placement for counts [${counts}]`);
 
         const picks = counts.map((count, c) =>
-            shuffle(columnNumbers(c)).slice(0, count).sort((a, b) => a - b),
+            shuffle(columnNumbers(c))
+                .slice(0, count)
+                .sort((a, b) => a - b)
         );
         yield buildBoard(picks, placement);
     }
@@ -170,13 +174,18 @@ export function* generateBoard(): Generator<Board, never, void> {
 
 /**
  * Generates the counts for each board in a sheet.
- * 
+ *
  * @returns A 2D array of counts for each board and column.
  */
 function sheetCounts(): number[][] {
-    const extraCol = Array.from({ length: COLS }, (_, c) => columnNumbers(c).length - NUM_BOARDS_PER_SHEET);
+    const extraCol = Array.from(
+        { length: COLS },
+        (_, c) => columnNumbers(c).length - NUM_BOARDS_PER_SHEET
+    );
     const extraCard = new Array<number>(NUM_BOARDS_PER_SHEET).fill(NUM_PER_BOARD - COLS);
-    const counts = Array.from({ length: NUM_BOARDS_PER_SHEET }, () => new Array<number>(COLS).fill(1));
+    const counts = Array.from({ length: NUM_BOARDS_PER_SHEET }, () =>
+        new Array<number>(COLS).fill(1)
+    );
 
     const dfs = (cell: number): boolean => {
         if (cell === NUM_BOARDS_PER_SHEET * COLS) return true;
@@ -207,7 +216,7 @@ function sheetCounts(): number[][] {
 
 /**
  * Generates an infinite sequence of sheets.
- * 
+ *
  * @returns A generator yielding sheets.
  */
 export function* generateSheet(): Generator<Sheet, never, void> {

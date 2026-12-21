@@ -1,21 +1,19 @@
-import { TombolaNumber } from "./types";
+import { TombolaNumber } from './types';
 import { shuffle_i } from '../utils/shuffle';
-
-
-
 
 class TombolaGame {
     private round: number = -1;
-    private numbers: TombolaNumber[] = Array.from({ length: 90 }, (_, i) => (i + 1) as TombolaNumber);
+    private numbers: TombolaNumber[] = Array.from(
+        { length: 90 },
+        (_, i) => (i + 1) as TombolaNumber
+    );
 
     constructor() {
         shuffle_i(this.numbers);
     }
 
-
     extractNumber(): TombolaNumber | null {
-        if (this.finished())
-            return null;
+        if (this.finished()) return null;
         this.round++;
         return this.numbers[this.round];
     }

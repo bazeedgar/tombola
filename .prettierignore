@@ -1,0 +1,22 @@
+# Directories
+node_modules/
+.next/
+dist/
+build/
+.storybook/
+
+# Files
+*.md
+*.json
+.DS_Store
+.env
+.env.local
+.env.*.local
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Config files (usually handled separately)
+next.config.ts
+tsconfig.json
+eslint.config.mjs
