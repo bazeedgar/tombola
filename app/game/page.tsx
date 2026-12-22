@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import TombolaGame from '@/lib/tombola/game';
 import { createSpin, type Spin, stepDuration } from '@/lib/tombola/reel';
 import { useWakeLock } from '@/lib/use-wake-lock';
+import { useGameGuard } from '@/lib/game-guard';
 import { neapolitan_smorfia, sicilian_smorfia } from '@/lib/tombola/smorfia';
 import { ExtractedNumbers } from '@/components/ui/extracted-numbers/extracted-numbers';
 import { GameControls } from '@/components/ui/game-controls/game-controls';
@@ -46,6 +47,9 @@ export default function GamePage() {
     const lastNumber = extractedNumbers.at(-1) ?? null;
     const gameFinished = extractedNumbers.length === 90;
     const spinning = spin !== null;
+    // The game holds still while the player is being asked whether to leave.
+    const { setInProgress, pendingHref } = useGameGuard();
+    const paused = pendingHref !== null;
 
     const applyInterval = (seconds: number) => {
         const next = clampInterval(seconds);
@@ -70,7 +74,7 @@ export default function GamePage() {
     }, []);
 
     const handleExtractNumber = () => {
-        if (spinning) return;
+        if (spinning || paused) return;
         gameRef.current ??= new TombolaGame();
         const number = gameRef.current.extractNumber();
         if (number === null) {
@@ -84,7 +88,7 @@ export default function GamePage() {
 
     // Moves the reel one number at a time, then reveals the last one.
     useEffect(() => {
-        if (!spin) return;
+        if (!spin || paused) return;
         const id = setTimeout(
             () => {
                 if (spin.step < spin.numbers.length - 1) {
@@ -96,7 +100,7 @@ export default function GamePage() {
             stepDuration(spin, spin.step)
         );
         return () => clearTimeout(id);
-    }, [spin, reveal]);
+    }, [spin, paused, reveal]);
 
     // Keeps the timer calling the latest handler, which closes over the current extracted numbers.
     useEffect(() => {
@@ -105,13 +109,26 @@ export default function GamePage() {
 
     // Starts once a number is revealed (manual draws too), so it stays in step with the countdown.
     useEffect(() => {
-        if (!autoRunning || spinning) return;
+        if (!autoRunning || spinning || paused) return;
         const id = setTimeout(() => extractRef.current(), intervalSeconds * 1000);
         return () => clearTimeout(id);
-    }, [autoRunning, spinning, intervalSeconds, extractedNumbers.length]);
+    }, [autoRunning, spinning, paused, intervalSeconds, extractedNumbers.length]);
 
     const inProgress = (spinning || extractedNumbers.length > 0) && !gameFinished;
     useWakeLock(inProgress);
+
+    useEffect(() => {
+        setInProgress(inProgress);
+        return () => setInProgress(false);
+    }, [inProgress, setInProgress]);
+
+    // Reloading or closing the tab would lose the game too.
+    useEffect(() => {
+        if (!inProgress) return;
+        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [inProgress]);
 
     // Space draws a number, unless a control has the focus and handles the key itself.
     useEffect(() => {
@@ -156,7 +173,7 @@ export default function GamePage() {
                         }
                         spin={spin}
                         countdown={
-                            autoRunning && !spinning
+                            autoRunning && !spinning && !paused
                                 ? {
                                       seconds: intervalSeconds,
                                       key: `${extractedNumbers.length}-${intervalSeconds}`,
