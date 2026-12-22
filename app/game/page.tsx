@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import TombolaGame from '@/lib/tombola/game';
 import { neapolitan_smorfia, sicilian_smorfia } from '@/lib/tombola/smorfia';
 
@@ -15,13 +14,17 @@ type SmorfiaEntry = {
 type SmorfiaDict = Record<number, SmorfiaEntry>;
 
 export default function GamePage() {
-    const [game, setGame] = useState<TombolaGame>(() => new TombolaGame());
+    // The game is created on first use (event handlers), never during render or prerendering,
+    // because the shuffle is random.
+    const gameRef = useRef<TombolaGame | null>(null);
     const [extractedNumbers, setExtractedNumbers] = useState<number[]>([]);
     const [lastNumber, setLastNumber] = useState<number | null>(null);
     const [gameFinished, setGameFinished] = useState(false);
     const [smorfiaType, setSmorfiaType] = useState<SmorfiaType>('neapolitan');
 
     const handleExtractNumber = () => {
+        gameRef.current ??= new TombolaGame();
+        const game = gameRef.current;
         const number = game.extractNumber();
         if (number !== null) {
             setLastNumber(number);
@@ -34,7 +37,7 @@ export default function GamePage() {
     };
 
     const handleResetGame = () => {
-        setGame(new TombolaGame());
+        gameRef.current = new TombolaGame();
         setExtractedNumbers([]);
         setLastNumber(null);
         setGameFinished(false);
@@ -48,19 +51,7 @@ export default function GamePage() {
     };
 
     return (
-        <main className="min-h-screen bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600">
-            {/* Navigation */}
-            <nav className="bg-white bg-opacity-10 backdrop-blur-md text-white py-4 px-6">
-                <div className="max-w-7xl mx-auto flex justify-between items-center">
-                    <Link href="/" className="text-2xl font-bold hover:text-blue-200">
-                        🎰 Tombola
-                    </Link>
-                    <Link href="/" className="text-white hover:text-blue-200">
-                        ← Indietro
-                    </Link>
-                </div>
-            </nav>
-
+        <main className="flex-1 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600">
             <section className="max-w-7xl mx-auto px-6 py-12">
                 <h2 className="text-4xl font-bold text-white mb-8">🎲 Gioca a Tombola</h2>
 

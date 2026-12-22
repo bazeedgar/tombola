@@ -14,3 +14,5 @@ export type Board = FixedLengthArray<TombolaNumber, 15>;
 
 /** 6 boards covering every number 1..90 exactly once. */
 export type Sheet = readonly [Board, Board, Board, Board, Board, Board];
+
+export type Cell = TombolaNumber | null;

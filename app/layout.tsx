@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import './globals.css';
+import Nav from '@/components/ui/nav/nav';
+import Footer from '@/components/ui/footer/footer';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
     return (
@@ -9,7 +11,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <meta charSet="UTF-8" />
                 <meta name="viewport" content="width=device-width" />
             </head>
-            <body>{children}</body>
+            <body className="flex min-h-dvh flex-col">
+                <Nav />
+                {children}
+                <Footer />
+            </body>
         </html>
     );
 }

@@ -1,6 +1,6 @@
 // Board generation
 
-import type { Board, TombolaNumber, Sheet } from './types';
+import type { Board, TombolaNumber, Sheet, Cell } from './types';
 import { shuffle } from '../utils/shuffle';
 
 const ROWS = 3;
@@ -242,4 +242,20 @@ export function* generateSheet(): Generator<Sheet, never, void> {
 
         yield picks.map((p, card) => buildBoard(p, placements[card]!)) as unknown as Sheet;
     }
+}
+
+/**
+ *
+ * @param board The board to convert to a grid.
+ * @returns A 2D array representing the board as a grid with numbers placed in their respective columns and null for empty cells.
+ */
+export function boardToGrid(board: Board): Cell[][] {
+    const grid: Cell[][] = Array.from({ length: ROWS }, () => new Array<Cell>(COLS).fill(null));
+    for (let r = 0; r < ROWS; r++) {
+        for (let i = 0; i < NUM_PER_ROW; i++) {
+            const n = board[r * NUM_PER_ROW + i];
+            grid[r][columnOf(n)] = n;
+        }
+    }
+    return grid;
 }

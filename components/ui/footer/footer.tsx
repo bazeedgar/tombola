@@ -1,15 +1,21 @@
+import Image from 'next/image';
+
 export default function Footer() {
+    const repoUrl = 'https://github.com/gerzin/tombola';
     return (
-        <footer className="bg-black bg-opacity-30 text-white mt-20 py-8 px-6">
+        <footer className="bg-black bg-opacity-30 text-white py-8 px-6 print:hidden">
             <div className="max-w-7xl mx-auto text-center">
-                <p className="text-blue-100">Divertiti a Tombola! 🎉</p>
-                <p className="text-blue-100 mt-2">
-                    Made with ❤️ on{' '}
-                    <a href="https://github.com/" className="underline">
-                        GitHub
-                    </a>{' '}
-                    <span className="ml-2">🐙</span>
-                </p>
+                <p className="text-blue-100">Divertiti a giocare a Tombola! 🎉</p>
+                <div className="mt-4 flex justify-center">
+                    <a href={repoUrl} className="inline-block hover:opacity-80 transition-opacity">
+                        <Image
+                            src="/GitHub_Lockup_White_Clearspace.svg"
+                            alt="GitHub"
+                            width={120}
+                            height={40}
+                        />
+                    </a>
+                </div>
             </div>
         </footer>
     );

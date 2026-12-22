@@ -1,166 +1,202 @@
 'use client';
 
-import Link from 'next/link';
-import { useState } from 'react';
-import { generateSheet } from '@/lib/tombola/boards';
+import { useEffect, useState } from 'react';
+import Card from '@/components/ui/card/card';
+import Stack from '@/components/ui/card/stack';
+
+import { generateBoard, generateSheet } from '@/lib/tombola/boards';
+import { buildBoardsPdf, cardLabel, Mode, TEXT_MAX_LENGTH, Unit } from '@/lib/tombola/pdf';
+
+const LIMITS: Record<Mode, { min: number; max: number }> = {
+    cards: { min: 1, max: 200 },
+    sheets: { min: 1, max: 200 },
+};
+
+function createUnits(mode: Mode, count: number): Unit[] {
+    if (mode === 'sheets') {
+        const sheets = generateSheet();
+        return Array.from({ length: count }, () => [...sheets.next().value]);
+    }
+    const boards = generateBoard();
+    return Array.from({ length: count }, () => [boards.next().value]);
+}
 
 export default function BoardsPage() {
-    const [boardCount, setBoardCount] = useState(6);
-    const [gameId, setGameId] = useState('TOMBOLA-001');
-    const [logoUrl, setLogoUrl] = useState('');
-    const [generated, setGenerated] = useState(false);
+    const [mode, setMode] = useState<Mode>('cards');
+    const [count, setCount] = useState(10);
+    const [text, setText] = useState('');
+    // Single unit shown as a preview, tagged with the mode it was generated for so it can never be shown under another mode.
+    const [preview, setPreview] = useState<{ mode: Mode; unit: Unit } | null>(null);
+    const [downloading, setDownloading] = useState(false);
 
-    const handleGenerateBoards = () => {
-        // Generate a sheet
-        const generator = generateSheet();
-        generator.next(); // Generate a sheet
-        setGenerated(true);
+    useEffect(() => {
+        // Must run after mount: Math.random() during prerender breaks the build and hydration.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setPreview({ mode, unit: createUnits(mode, 1)[0] });
+    }, [mode]);
+
+    const handleModeChange = (next: Mode) => {
+        const nextCount = Math.min(Math.max(count, LIMITS[next].min), LIMITS[next].max);
+        setMode(next);
+        setCount(nextCount);
     };
 
-    const handlePrint = () => {
-        window.print();
-    };
-
-    const handleDownloadPdf = () => {
-        // TODO: Implement PDF download functionality
-        alert('PDF download coming soon!');
+    const handleDownload = async () => {
+        setDownloading(true);
+        try {
+            const bytes = await buildBoardsPdf(mode, text, createUnits(mode, count));
+            const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = mode === 'cards' ? 'cartelle-tombola.pdf' : 'fogli-tombola.pdf';
+            link.click();
+            URL.revokeObjectURL(url);
+        } finally {
+            setDownloading(false);
+        }
     };
 
     return (
-        <main className="min-h-screen bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600">
-            {/* Navigation */}
-            <nav className="bg-white bg-opacity-10 backdrop-blur-md text-white py-4 px-6">
-                <div className="max-w-7xl mx-auto flex justify-between items-center">
-                    <Link href="/" className="text-2xl font-bold hover:text-blue-200">
-                        🎰 Tombola
-                    </Link>
-                    <Link href="/" className="text-white hover:text-blue-200">
-                        ← Indietro
-                    </Link>
-                </div>
-            </nav>
+        <>
+            <main className="flex-1 bg-gradient-to-br from-[#93032e] via-[#6e0222] to-[#3f0116]">
+                <section className="max-w-7xl mx-auto px-6 py-12">
+                    <h2 className="text-4xl font-bold text-white mb-8">Crea Cartelle di Tombola</h2>
 
-            <section className="max-w-7xl mx-auto px-6 py-12">
-                <h2 className="text-4xl font-bold text-white mb-8">Crea Cartelle di Tombola</h2>
+                    <div className="grid lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-1">
+                            <div className="bg-white rounded-xl shadow-lg p-6 sticky top-6 space-y-5">
+                                <h3 className="text-2xl font-bold text-gray-800">
+                                    Personalizzazione
+                                </h3>
 
-                <div className="grid lg:grid-cols-3 gap-8">
-                    {/* Configuration Panel */}
-                    <div className="lg:col-span-1">
-                        <div className="bg-white rounded-xl shadow-lg p-6 sticky top-6">
-                            <h3 className="text-2xl font-bold text-gray-800 mb-6">
-                                Personalizzazione
-                            </h3>
-
-                            <div className="space-y-5">
-                                {/* Game ID */}
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                        ID Gioco
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={gameId}
-                                        onChange={(e) => setGameId(e.target.value)}
-                                        placeholder="es. TOMBOLA-001"
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                    />
-                                </div>
-
-                                {/* Logo URL */}
-                                <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                        URL Logo (opzionale)
-                                    </label>
-                                    <input
-                                        type="url"
-                                        value={logoUrl}
-                                        onChange={(e) => setLogoUrl(e.target.value)}
-                                        placeholder="https://example.com/logo.png"
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                    />
-                                </div>
-
-                                {/* Board Count */}
-                                <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                        Numero di Cartelle per Foglio: {boardCount}
-                                    </label>
-                                    <input
-                                        type="range"
-                                        min="1"
-                                        max="6"
-                                        value={boardCount}
-                                        onChange={(e) => setBoardCount(parseInt(e.target.value))}
-                                        className="w-full"
-                                    />
-                                </div>
-
-                                {/* Generate Button */}
-                                <button
-                                    onClick={handleGenerateBoards}
-                                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-lg hover:shadow-xl"
-                                >
-                                    ✨ Genera Cartelle
-                                </button>
-
-                                {/* Export Buttons */}
-                                {generated && (
-                                    <div className="pt-4 space-y-3 border-t border-gray-200">
-                                        <button
-                                            onClick={handlePrint}
-                                            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition-all"
-                                        >
-                                            🖨️ Stampa
-                                        </button>
-                                        <button
-                                            onClick={handleDownloadPdf}
-                                            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-all"
-                                        >
-                                            📥 Scarica PDF
-                                        </button>
+                                    <span className="block text-sm font-semibold text-gray-700 mb-2">
+                                        Tipo
+                                    </span>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {(['cards', 'sheets'] as const).map((value) => (
+                                            <button
+                                                key={value}
+                                                type="button"
+                                                onClick={() => handleModeChange(value)}
+                                                className={`py-2 px-3 rounded-lg font-semibold border transition-all ${
+                                                    mode === value
+                                                        ? 'bg-[#93032e] text-white border-[#93032e]'
+                                                        : 'bg-white text-gray-700 border-gray-300 hover:border-[#93032e]'
+                                                }`}
+                                            >
+                                                {value === 'cards'
+                                                    ? 'Cartelle singole'
+                                                    : 'Fogli da 6'}
+                                            </button>
+                                        ))}
                                     </div>
-                                )}
+                                    {mode === 'sheets' && (
+                                        <p className="text-[11px] whitespace-nowrap text-gray-500 mt-2">
+                                            Ogni foglio contiene tutti i numeri da 1 a 90.
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="count"
+                                        className="block text-sm font-semibold text-gray-700 mb-2"
+                                    >
+                                        {mode === 'cards'
+                                            ? 'Numero di cartelle'
+                                            : 'Numero di fogli'}
+                                    </label>
+                                    <input
+                                        id="count"
+                                        type="number"
+                                        min={LIMITS[mode].min}
+                                        max={LIMITS[mode].max}
+                                        value={count}
+                                        onChange={(e) => {
+                                            const n = parseInt(e.target.value, 10);
+                                            if (Number.isNaN(n)) return;
+                                            setCount(
+                                                Math.min(
+                                                    Math.max(n, LIMITS[mode].min),
+                                                    LIMITS[mode].max
+                                                )
+                                            );
+                                        }}
+                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#93032e]"
+                                    />
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        Massimo {LIMITS[mode].max}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <label
+                                        htmlFor="text"
+                                        className="block text-sm font-semibold text-gray-700 mb-2"
+                                    >
+                                        Testo (opzionale)
+                                    </label>
+                                    <input
+                                        id="text"
+                                        type="text"
+                                        value={text}
+                                        maxLength={TEXT_MAX_LENGTH}
+                                        onChange={(e) => setText(e.target.value)}
+                                        placeholder="es. Estrazione X"
+                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#93032e]"
+                                    />
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        {text.length}/{TEXT_MAX_LENGTH} caratteri
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={handleDownload}
+                                    disabled={downloading}
+                                    className="w-full bg-[#93032e] hover:bg-[#6e0222] disabled:opacity-60 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-lg"
+                                >
+                                    {downloading ? 'Creazione PDF…' : 'Scarica PDF'}
+                                </button>
                             </div>
                         </div>
-                    </div>
 
-                    {/* Preview Area */}
-                    <div className="lg:col-span-2">
-                        {!generated ? (
-                            <div className="bg-white bg-opacity-20 backdrop-blur rounded-xl p-12 text-center">
-                                <div className="text-6xl mb-4">📋</div>
-                                <p className="text-xl text-white font-semibold">
-                                    Configura le cartelle e clicca &quot;Genera Cartelle&quot; per
-                                    iniziare
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="space-y-6">
-                                <div className="bg-white rounded-xl shadow-lg p-6">
-                                    <h3 className="text-lg font-bold text-gray-800 mb-4">
-                                        Anteprima Cartelle
-                                    </h3>
-                                    <div className="text-sm text-gray-600">
-                                        <p>
-                                            ID Gioco:{' '}
-                                            <span className="font-semibold">{gameId}</span>
-                                        </p>
-                                        <p>
-                                            Numero di fogli generati:{' '}
-                                            <span className="font-semibold">1</span>
-                                        </p>
-                                    </div>
-                                    <div className="mt-6 p-4 bg-gray-50 rounded border border-gray-200 max-h-96 overflow-y-auto">
-                                        <p className="text-gray-600 text-sm">
-                                            [Anteprima cartelle verranno visualizzate qui]
-                                        </p>
-                                    </div>
+                        <div className="hidden md:block lg:col-span-2">
+                            {preview?.mode === mode && (
+                                <div className="flex flex-col items-center gap-6">
+                                    <p className="text-white font-semibold">Anteprima</p>
+
+                                    {mode === 'cards' ? (
+                                        <div className="w-full max-w-[540px]">
+                                            <Stack>
+                                                <Card
+                                                    numbers={preview.unit[0]}
+                                                    text={cardLabel(mode, text, 0, 0)}
+                                                />
+                                            </Stack>
+                                        </div>
+                                    ) : (
+                                        <div className="w-full max-w-[600px]">
+                                            <Stack>
+                                                <div className="grid grid-cols-2 gap-3 border-2 border-black bg-white p-3">
+                                                    {preview.unit.map((board, b) => (
+                                                        <Card
+                                                            key={b}
+                                                            numbers={board}
+                                                            text={cardLabel(mode, text, 0, b)}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            </Stack>
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
-                </div>
-            </section>
-        </main>
+                </section>
+            </main>
+        </>
     );
 }
