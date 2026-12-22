@@ -10,6 +10,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <title>Tombola</title>
                 <meta charSet="UTF-8" />
                 <meta name="viewport" content="width=device-width" />
+                <link rel="manifest" href="/site.webmanifest" />
             </head>
             <body className="flex min-h-dvh flex-col">
                 <Nav />

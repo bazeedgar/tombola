@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import { type ReactNode } from 'react';
 
 type OptionProps = {
     href: string;
-    icon: string;
+    icon: ReactNode;
     title: string;
     description: string;
     cta: string;

@@ -1,3 +1,4 @@
+import { GameIcon } from '@/components/ui/game-icon/game-icon';
 import { Option } from '@/components/ui/options/option';
 
 export default function Home() {
@@ -24,7 +25,7 @@ export default function Home() {
                     />
                     <Option
                         href="/game"
-                        icon="🎲"
+                        icon={<GameIcon />}
                         title="Gioca Online"
                         description="Estrai i numeri della tombola in tempo reale. Perfetto per giocare con amici e famiglia online."
                         cta="Inizia a giocare"

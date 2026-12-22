@@ -23,7 +23,7 @@ function createUnits(mode: Mode, count: number): Unit[] {
 
 export default function BoardsPage() {
     const [mode, setMode] = useState<Mode>('cards');
-    const [count, setCount] = useState(10);
+    const [count, setCount] = useState(12);
     const [text, setText] = useState('');
     // Single unit shown as a preview, tagged with the mode it was generated for so it can never be shown under another mode.
     const [preview, setPreview] = useState<{ mode: Mode; unit: Unit } | null>(null);
