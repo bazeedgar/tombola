@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import TombolaGame from '@/lib/tombola/game';
+import { createSpin, type Spin, stepDuration } from '@/lib/tombola/reel';
 import { useWakeLock } from '@/lib/use-wake-lock';
 import { neapolitan_smorfia, sicilian_smorfia } from '@/lib/tombola/smorfia';
 import { ExtractedNumbers } from '@/components/ui/extracted-numbers/extracted-numbers';
@@ -32,15 +33,19 @@ export default function GamePage() {
     // The game is created on first use (event handlers), never during render or prerendering,
     // because the shuffle is random.
     const gameRef = useRef<TombolaGame | null>(null);
+    // Only revealed numbers: the one still spinning is in `spin`, so nothing gives it away early.
     const [extractedNumbers, setExtractedNumbers] = useState<number[]>([]);
-    const [lastNumber, setLastNumber] = useState<number | null>(null);
-    const [gameFinished, setGameFinished] = useState(false);
+    const [spin, setSpin] = useState<Spin | null>(null);
     const [smorfiaType, setSmorfiaType] = useState<SmorfiaType>('neapolitan');
     const [autoRunning, setAutoRunning] = useState(false);
     const [intervalSeconds, setIntervalSeconds] = useState(DEFAULT_INTERVAL_SECONDS);
     // Raw text of the field, so it can be emptied while typing.
     const [intervalInput, setIntervalInput] = useState(String(DEFAULT_INTERVAL_SECONDS));
     const extractRef = useRef<() => void>(() => {});
+
+    const lastNumber = extractedNumbers.at(-1) ?? null;
+    const gameFinished = extractedNumbers.length === 90;
+    const spinning = spin !== null;
 
     const applyInterval = (seconds: number) => {
         const next = clampInterval(seconds);
@@ -58,36 +63,54 @@ export default function GamePage() {
         applyInterval(intervalInput === '' ? intervalSeconds : Number(intervalInput));
     };
 
-    const handleExtractNumber = () => {
-        gameRef.current ??= new TombolaGame();
-        const game = gameRef.current;
-        const number = game.extractNumber();
-        if (number !== null) {
-            setLastNumber(number);
-            setExtractedNumbers([...extractedNumbers, number]);
+    const reveal = useCallback((number: number) => {
+        setSpin(null);
+        setExtractedNumbers((numbers) => [...numbers, number]);
+        if (gameRef.current?.finished()) setAutoRunning(false);
+    }, []);
 
-            if (game.finished()) {
-                setGameFinished(true);
-                setAutoRunning(false);
-            }
-        } else {
+    const handleExtractNumber = () => {
+        if (spinning) return;
+        gameRef.current ??= new TombolaGame();
+        const number = gameRef.current.extractNumber();
+        if (number === null) {
             setAutoRunning(false);
+        } else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            reveal(number);
+        } else {
+            setSpin(createSpin(number, extractedNumbers));
         }
     };
+
+    // Moves the reel one number at a time, then reveals the last one.
+    useEffect(() => {
+        if (!spin) return;
+        const id = setTimeout(
+            () => {
+                if (spin.step < spin.numbers.length - 1) {
+                    setSpin({ ...spin, step: spin.step + 1 });
+                } else {
+                    reveal(spin.numbers[spin.step]!);
+                }
+            },
+            stepDuration(spin, spin.step)
+        );
+        return () => clearTimeout(id);
+    }, [spin, reveal]);
 
     // Keeps the timer calling the latest handler, which closes over the current extracted numbers.
     useEffect(() => {
         extractRef.current = handleExtractNumber;
     });
 
-    // Restarts after every draw (manual ones too), so it stays in step with the countdown.
+    // Starts once a number is revealed (manual draws too), so it stays in step with the countdown.
     useEffect(() => {
-        if (!autoRunning) return;
+        if (!autoRunning || spinning) return;
         const id = setTimeout(() => extractRef.current(), intervalSeconds * 1000);
         return () => clearTimeout(id);
-    }, [autoRunning, intervalSeconds, extractedNumbers.length]);
+    }, [autoRunning, spinning, intervalSeconds, extractedNumbers.length]);
 
-    const inProgress = extractedNumbers.length > 0 && !gameFinished;
+    const inProgress = (spinning || extractedNumbers.length > 0) && !gameFinished;
     useWakeLock(inProgress);
 
     // Space draws a number, unless a control has the focus and handles the key itself.
@@ -105,8 +128,7 @@ export default function GamePage() {
     const handleResetGame = () => {
         gameRef.current = new TombolaGame();
         setExtractedNumbers([]);
-        setLastNumber(null);
-        setGameFinished(false);
+        setSpin(null);
         setAutoRunning(false);
     };
 
@@ -116,8 +138,6 @@ export default function GamePage() {
         ) as SmorfiaDict;
         return smorfia[num];
     };
-
-    const describe = (num: number) => `${num} · ${getSmorfia(num).text}`;
 
     return (
         // On desktop the game is laid out to exactly fill the screen; short screens scroll to the footer.
@@ -130,9 +150,13 @@ export default function GamePage() {
                     <LargeNumberDisplay
                         number={lastNumber}
                         smorfia={lastNumber !== null ? getSmorfia(lastNumber) : undefined}
-                        previous={extractedNumbers.slice(-3, -1)}
+                        // While spinning, the number that was on the token joins the previous ones.
+                        previous={
+                            spin ? extractedNumbers.slice(-2) : extractedNumbers.slice(-3, -1)
+                        }
+                        spin={spin}
                         countdown={
-                            autoRunning
+                            autoRunning && !spinning
                                 ? {
                                       seconds: intervalSeconds,
                                       key: `${extractedNumbers.length}-${intervalSeconds}`,
@@ -156,11 +180,11 @@ export default function GamePage() {
                         <Tabellone
                             extractedNumbers={extractedNumbers}
                             lastNumber={lastNumber}
-                            describe={describe}
+                            spotlight={spin && spin.step > 0 ? spin.numbers[spin.step] : null}
                         />
                     </section>
 
-                    <ExtractedNumbers numbers={extractedNumbers} describe={describe} />
+                    <ExtractedNumbers numbers={extractedNumbers} />
                 </div>
 
                 <div className="sticky bottom-0 z-20 -mx-3 lg:static lg:col-start-2 lg:row-start-2 lg:mx-0">
@@ -169,6 +193,7 @@ export default function GamePage() {
                         onReset={handleResetGame}
                         onToggleAuto={() => setAutoRunning(!autoRunning)}
                         autoRunning={autoRunning}
+                        drawing={spinning}
                         finished={gameFinished}
                         inProgress={inProgress}
                         interval={{

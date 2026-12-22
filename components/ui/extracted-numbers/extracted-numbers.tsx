@@ -1,12 +1,10 @@
 interface ExtractedNumbersProps {
     numbers: number[];
-    /** Tooltip text for a number. */
-    describe?: (num: number) => string;
 }
 
 const TOTAL_NUMBERS = 90;
 
-export function ExtractedNumbers({ numbers, describe }: ExtractedNumbersProps) {
+export function ExtractedNumbers({ numbers }: ExtractedNumbersProps) {
     return (
         <div className="panel px-3 py-2.5 lg:px-4">
             <p className="mb-1.5 text-[10px] font-semibold tracking-widest text-cream/45 uppercase">
@@ -28,7 +26,6 @@ export function ExtractedNumbers({ numbers, describe }: ExtractedNumbersProps) {
                     return (
                         <li
                             key={num}
-                            title={`${index + 1}ª estrazione${describe ? ` · ${describe(num)}` : ''}`}
                             className={`@container flex aspect-square animate-pop items-center justify-center rounded-full font-bold tabular-nums motion-reduce:animate-none ${
                                 index === numbers.length - 1
                                     ? 'bg-crimson text-white ring-1 ring-gold-light'

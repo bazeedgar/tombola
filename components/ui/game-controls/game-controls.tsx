@@ -5,9 +5,9 @@ interface GameControlsProps {
     onReset: () => void;
     onToggleAuto: () => void;
     autoRunning: boolean;
+    drawing: boolean; // A number is being revealed, so another one can't be drawn yet.
     finished: boolean;
-    /** A game is under way, so resetting it asks for a second tap. */
-    inProgress: boolean;
+    inProgress: boolean; // ask for confirmation if a game is under way before resetting it.
     interval: {
         value: string;
         min: number;
@@ -26,6 +26,7 @@ export function GameControls({
     onReset,
     onToggleAuto,
     autoRunning,
+    drawing,
     finished,
     inProgress,
     interval,
@@ -59,10 +60,14 @@ export function GameControls({
             <button
                 type="button"
                 onClick={onExtract}
-                disabled={finished}
-                className="order-last h-12 flex-1 cursor-pointer rounded-2xl bg-gradient-to-b from-gold-light to-gold text-base font-bold whitespace-nowrap text-ink shadow-[0_8px_24px_-8px_rgb(226_177_90/0.6)] transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none lg:order-none lg:col-span-2 lg:h-14 lg:text-xl"
+                disabled={finished || drawing}
+                className={`order-last h-12 flex-1 cursor-pointer rounded-2xl bg-gradient-to-b from-gold-light to-gold text-base font-bold whitespace-nowrap text-ink shadow-[0_8px_24px_-8px_rgb(226_177_90/0.6)] transition hover:brightness-110 active:scale-[0.98] disabled:shadow-none lg:order-none lg:col-span-2 lg:h-14 lg:text-xl ${
+                    drawing
+                        ? 'disabled:cursor-wait disabled:opacity-60'
+                        : 'disabled:cursor-not-allowed disabled:opacity-35'
+                }`}
             >
-                Estrai Numero
+                {drawing ? 'Estrazione…' : 'Estrai Numero'}
                 <kbd className="ml-3 hidden rounded-md border border-ink/25 px-1.5 py-0.5 align-middle font-sans text-[10px] font-semibold tracking-wider text-ink/60 uppercase lg:inline-block">
                     Spazio
                 </kbd>
