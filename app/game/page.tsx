@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import TombolaGame from '@/lib/tombola/game';
 import { neapolitan_smorfia, sicilian_smorfia } from '@/lib/tombola/smorfia';
+import { Tabellone } from '@/components/ui/tabellone/tabellone';
 
 type SmorfiaType = 'neapolitan' | 'sicilian';
 
@@ -51,13 +52,13 @@ export default function GamePage() {
     };
 
     return (
-        <main className="flex-1 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600">
+        <main className="flex-1 bg-gradient-to-br from-[#93032e] via-[#6e0222] to-[#3f0116]">
             <section className="max-w-7xl mx-auto px-6 py-12">
-                <h2 className="text-4xl font-bold text-white mb-8">🎲 Gioca a Tombola</h2>
+                <h2 className="text-4xl font-bold text-white mb-8">Gioca a Tombola</h2>
 
                 <div className="grid lg:grid-cols-3 gap-8">
                     {/* Main Game Area */}
-                    <div className="lg:col-span-2">
+                    <div className="lg:col-span-1">
                         {/* Large Number Display */}
                         <div className="bg-white rounded-2xl shadow-2xl p-12 mb-8">
                             <div className="text-center">
@@ -139,15 +140,15 @@ export default function GamePage() {
                         )}
                     </div>
 
-                    {/* Sidebar - Extracted Numbers */}
-                    <div className="lg:col-span-1">
+                    {/* Tabellone with extracted numbers */}
+                    <div className="lg:col-span-2 lg:order-first">
                         <div className="bg-white rounded-xl shadow-lg p-6 sticky top-6">
-                            <h3 className="text-2xl font-bold text-gray-800 mb-4">
-                                Numeri Estratti
-                            </h3>
-                            <p className="text-sm text-gray-600 mb-4">
-                                {extractedNumbers.length} / 90
-                            </p>
+                            <div className="flex items-baseline justify-between mb-4">
+                                <h3 className="text-2xl font-bold text-gray-800">Tabellone</h3>
+                                <p className="text-sm text-gray-600">
+                                    {extractedNumbers.length} / 90 estratti
+                                </p>
+                            </div>
 
                             {/* Progress Bar */}
                             <div className="w-full bg-gray-200 rounded-full h-3 mb-6 overflow-hidden">
@@ -159,23 +160,10 @@ export default function GamePage() {
                                 />
                             </div>
 
-                            {/* Numbers Grid */}
-                            <div className="max-h-96 overflow-y-auto">
-                                <div className="grid grid-cols-5 gap-2">
-                                    {Array.from({ length: 90 }, (_, i) => i + 1).map((num) => (
-                                        <div
-                                            key={num}
-                                            className={`flex items-center justify-center rounded-lg font-bold text-sm py-2 transition-all ${
-                                                extractedNumbers.includes(num)
-                                                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white scale-105'
-                                                    : 'bg-gray-100 text-gray-700'
-                                            } ${lastNumber === num ? 'ring-4 ring-yellow-400 scale-110' : ''}`}
-                                        >
-                                            {num}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
+                            <Tabellone
+                                extractedNumbers={extractedNumbers}
+                                lastNumber={lastNumber}
+                            />
                         </div>
                     </div>
                 </div>
