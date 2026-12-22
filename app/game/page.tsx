@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import TombolaGame from '@/lib/tombola/game';
 import { neapolitan_smorfia, sicilian_smorfia } from '@/lib/tombola/smorfia';
 import { ExtractedNumbers } from '@/components/ui/extracted-numbers/extracted-numbers';
+import { LargeNumberDisplay } from '@/components/ui/large-number-display/large-number-display';
 import {
     Tabellone,
     TabelloneCounter,
@@ -91,29 +92,10 @@ export default function GamePage() {
                     {/* Main Game Area */}
                     <div className="lg:col-span-1">
                         {/* Large Number Display */}
-                        <div className="bg-white rounded-2xl shadow-2xl p-12 mb-8">
-                            <div className="text-center">
-                                {lastNumber !== null ? (
-                                    <>
-                                        <div className="text-8xl font-bold text-purple-600 mb-4">
-                                            {lastNumber}
-                                        </div>
-                                        <div className="bg-purple-100 rounded-lg p-6 mb-6">
-                                            <p className="text-2xl font-semibold text-gray-800 mb-2">
-                                                {getSmorfia(lastNumber)?.text}
-                                            </p>
-                                            <p className="text-lg text-gray-600">
-                                                {getSmorfia(lastNumber)?.translation}
-                                            </p>
-                                        </div>
-                                    </>
-                                ) : (
-                                    <div className="text-5xl text-gray-400 py-12">
-                                        Premi &quot;Estrai Numero&quot; per iniziare
-                                    </div>
-                                )}
-                            </div>
-                        </div>
+                        <LargeNumberDisplay
+                            number={lastNumber}
+                            smorfia={lastNumber !== null ? getSmorfia(lastNumber) : undefined}
+                        />
 
                         {/* Control Buttons */}
                         <div className="flex gap-4 mb-8">
