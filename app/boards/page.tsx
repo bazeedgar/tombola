@@ -24,6 +24,7 @@ function createUnits(mode: Mode, count: number): Unit[] {
 export default function BoardsPage() {
     const [mode, setMode] = useState<Mode>('cards');
     const [count, setCount] = useState(12);
+    const [countInput, setCountInput] = useState('12');
     const [text, setText] = useState('');
     // Single unit shown as a preview, tagged with the mode it was generated for so it can never be shown under another mode.
     const [preview, setPreview] = useState<{ mode: Mode; unit: Unit } | null>(null);
@@ -39,6 +40,7 @@ export default function BoardsPage() {
         const nextCount = Math.min(Math.max(count, LIMITS[next].min), LIMITS[next].max);
         setMode(next);
         setCount(nextCount);
+        setCountInput(String(nextCount));
     };
 
     const handleDownload = async () => {
@@ -117,16 +119,20 @@ export default function BoardsPage() {
                                         type="number"
                                         min={LIMITS[mode].min}
                                         max={LIMITS[mode].max}
-                                        value={count}
+                                        value={countInput}
                                         onChange={(e) => {
+                                            setCountInput(e.target.value);
                                             const n = parseInt(e.target.value, 10);
-                                            if (Number.isNaN(n)) return;
-                                            setCount(
-                                                Math.min(
-                                                    Math.max(n, LIMITS[mode].min),
-                                                    LIMITS[mode].max
-                                                )
-                                            );
+                                            if (
+                                                !Number.isNaN(n) &&
+                                                n >= LIMITS[mode].min &&
+                                                n <= LIMITS[mode].max
+                                            ) {
+                                                setCount(n);
+                                            }
+                                        }}
+                                        onBlur={() => {
+                                            setCountInput(String(count));
                                         }}
                                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#93032e]"
                                     />
