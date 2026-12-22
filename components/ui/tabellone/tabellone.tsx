@@ -8,6 +8,8 @@
 interface TabelloneProps {
     extractedNumbers?: number[];
     lastNumber?: number | null;
+    /** Tooltip text for a number. */
+    describe?: (num: number) => string;
 }
 
 const TOTAL_NUMBERS = 90;
@@ -41,7 +43,7 @@ interface TabelloneProgressProps {
 
 export function TabelloneProgress({ extracted }: TabelloneProgressProps) {
     return (
-        <div className="mb-3 h-1 w-full overflow-hidden rounded-full bg-cream/10">
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-cream/10">
             <div
                 className="h-full rounded-full bg-gradient-to-r from-gold to-gold-light transition-all duration-500"
                 style={{ width: `${(extracted / TOTAL_NUMBERS) * 100}%` }}
@@ -50,34 +52,51 @@ export function TabelloneProgress({ extracted }: TabelloneProgressProps) {
     );
 }
 
-export function Tabellone({ extractedNumbers = [], lastNumber = null }: TabelloneProps) {
+/**
+ * The token diameter (--d) follows the available space, so on desktop the board needs a parent
+ * with a definite height (a sized flex column).
+ */
+export function Tabellone({ extractedNumbers = [], lastNumber = null, describe }: TabelloneProps) {
     const extractedSet = new Set(extractedNumbers);
 
-    const cellClassName = (num: number) => {
+    const tokenClassName = (num: number) => {
         if (num === lastNumber) {
-            return 'z-10 animate-pop bg-crimson text-white ring-2 ring-gold-light shadow-[0_0_24px_rgb(246_217_149/0.45)] motion-reduce:animate-none';
+            return 'z-10 animate-pop bg-[radial-gradient(circle_at_35%_30%,#e8385f,#b5123b_60%,#850a29)] text-white shadow-[0_0_0_2px_var(--color-gold-light),0_0_20px_4px_rgb(246_217_149/0.4)] motion-reduce:animate-none';
         }
         if (extractedSet.has(num)) {
-            return 'bg-gradient-to-b from-gold-light to-gold text-ink shadow-md';
+            return 'bg-[radial-gradient(circle_at_35%_30%,#ffedbd,#e9bb66_60%,#bd8a37)] text-ink shadow-[0_2px_5px_rgb(0_0_0/0.5),inset_0_0_0_2px_rgb(255_255_255/0.3)]';
         }
-        return 'bg-cream/[0.045] text-cream/35';
+        // An empty socket, waiting for its token.
+        return 'bg-black/30 text-cream/35 shadow-[inset_0_2px_4px_rgb(0_0_0/0.45),inset_0_0_0_1px_rgb(248_240_223/0.07)]';
     };
 
     return (
-        <div className="grid grid-cols-2 gap-2 lg:gap-3">
-            {BLOCKS.map((block) => (
-                <div key={block[0]} className="grid grid-cols-5 gap-1 lg:gap-1.5">
-                    {block.map((num) => (
+        <div className="@container w-full select-none lg:min-h-0 lg:flex-1 lg:[container-type:size]">
+            <div className="mx-auto grid max-w-[calc(var(--d)*13+4rem)] grid-cols-2 gap-1.5 [--d:min(calc((100cqw-3rem)/10),3.5rem)] lg:h-full lg:content-center lg:gap-3 lg:[--d:min(calc((100cqh-5.5rem)/9),calc((100cqw-5rem)/10))]">
+                {BLOCKS.map((block) => {
+                    const complete = block.every((num) => extractedSet.has(num));
+                    return (
                         <div
-                            key={num}
-                            // On desktop the cells follow the viewport height so the whole board stays visible.
-                            className={`relative flex h-7 items-center justify-center rounded-md text-sm font-bold tabular-nums transition-colors duration-500 sm:h-11 sm:text-lg lg:h-[clamp(2rem,calc((100dvh-17rem)/9),4.25rem)] lg:rounded-xl lg:text-xl ${cellClassName(num)}`}
+                            key={block[0]}
+                            className={`grid grid-cols-5 justify-items-center gap-y-1 rounded-xl border p-1 transition-colors duration-700 lg:rounded-2xl lg:px-2 lg:py-1.5 ${
+                                complete
+                                    ? 'border-gold/70 bg-gold/10'
+                                    : 'border-cream/10 bg-cream/[0.025]'
+                            }`}
                         >
-                            {num}
+                            {block.map((num) => (
+                                <div
+                                    key={num}
+                                    title={describe?.(num)}
+                                    className={`relative flex size-[var(--d)] items-center justify-center rounded-full text-[length:calc(var(--d)*0.42)] leading-none font-bold tabular-nums transition-colors duration-500 ${tokenClassName(num)}`}
+                                >
+                                    {num}
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
-            ))}
+                    );
+                })}
+            </div>
         </div>
     );
 }

@@ -6,7 +6,7 @@ import { GameIcon } from '@/components/ui/game-icon/game-icon';
 const Nav = () => {
     const pathname = usePathname();
     return (
-        <nav className="border-b border-white/10 bg-black px-4 py-2 text-white lg:px-6 lg:py-3 print:hidden">
+        <nav className="border-b border-white/10 bg-black px-4 py-2 text-white lg:px-6 print:hidden">
             <div className="max-w-7xl mx-auto flex justify-between items-center">
                 <Link
                     href="/"

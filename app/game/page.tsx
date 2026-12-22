@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import TombolaGame from '@/lib/tombola/game';
+import { useWakeLock } from '@/lib/use-wake-lock';
 import { neapolitan_smorfia, sicilian_smorfia } from '@/lib/tombola/smorfia';
 import { ExtractedNumbers } from '@/components/ui/extracted-numbers/extracted-numbers';
 import { GameControls } from '@/components/ui/game-controls/game-controls';
@@ -86,6 +87,21 @@ export default function GamePage() {
         return () => clearTimeout(id);
     }, [autoRunning, intervalSeconds, extractedNumbers.length]);
 
+    const inProgress = extractedNumbers.length > 0 && !gameFinished;
+    useWakeLock(inProgress);
+
+    // Space draws a number, unless a control has the focus and handles the key itself.
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.code !== 'Space' || event.repeat || event.ctrlKey || event.metaKey) return;
+            if (event.target instanceof Element && event.target.closest('button, input, a')) return;
+            event.preventDefault();
+            extractRef.current();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
+
     const handleResetGame = () => {
         gameRef.current = new TombolaGame();
         setExtractedNumbers([]);
@@ -101,16 +117,20 @@ export default function GamePage() {
         return smorfia[num];
     };
 
+    const describe = (num: number) => `${num} · ${getSmorfia(num).text}`;
+
     return (
-        <main className="flex-1 bg-stage">
+        // On desktop the game is laid out to exactly fill the screen; short screens scroll to the footer.
+        <main className="relative flex-1 bg-stage lg:min-h-[36rem] lg:[@media(max-height:800px)]:min-h-[calc(100dvh-3.5rem)]">
             <h1 className="sr-only">Gioca a Tombola</h1>
 
             {/* Mobile: number, tabellone, history, then controls stuck to the bottom of the screen. */}
-            <div className="max-w-7xl mx-auto flex flex-col gap-3 px-3 pt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-5 lg:gap-y-4 lg:px-6 lg:py-5">
-                <div className="lg:col-start-2 lg:row-start-1">
+            <div className="max-w-7xl mx-auto flex flex-col gap-3 px-3 pt-3 lg:absolute lg:inset-0 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-4 lg:px-6 lg:py-3">
+                <div className="lg:col-start-2 lg:row-start-1 lg:min-h-0">
                     <LargeNumberDisplay
                         number={lastNumber}
                         smorfia={lastNumber !== null ? getSmorfia(lastNumber) : undefined}
+                        previous={extractedNumbers.slice(-3, -1)}
                         countdown={
                             autoRunning
                                 ? {
@@ -123,30 +143,34 @@ export default function GamePage() {
                     />
                 </div>
 
-                <div className="flex flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-4 lg:self-start">
-                    <section className="panel p-3 lg:p-5">
-                        <div className="mb-2 flex items-baseline justify-between">
+                <div className="flex flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-0">
+                    <section className="panel flex flex-col gap-2 p-2 lg:min-h-0 lg:flex-1 lg:gap-3 lg:p-4">
+                        <div className="flex items-center gap-4 px-1">
                             <h2 className="font-display text-xl font-bold lg:text-2xl">
                                 Tabellone
                             </h2>
+                            <TabelloneProgress extracted={extractedNumbers.length} />
                             <TabelloneCounter extracted={extractedNumbers.length} />
                         </div>
 
-                        <TabelloneProgress extracted={extractedNumbers.length} />
-
-                        <Tabellone extractedNumbers={extractedNumbers} lastNumber={lastNumber} />
+                        <Tabellone
+                            extractedNumbers={extractedNumbers}
+                            lastNumber={lastNumber}
+                            describe={describe}
+                        />
                     </section>
 
-                    <ExtractedNumbers numbers={extractedNumbers} />
+                    <ExtractedNumbers numbers={extractedNumbers} describe={describe} />
                 </div>
 
-                <div className="sticky bottom-0 z-20 -mx-3 lg:static lg:col-start-2 lg:row-start-2 lg:mx-0 lg:self-start">
+                <div className="sticky bottom-0 z-20 -mx-3 lg:static lg:col-start-2 lg:row-start-2 lg:mx-0">
                     <GameControls
                         onExtract={handleExtractNumber}
                         onReset={handleResetGame}
                         onToggleAuto={() => setAutoRunning(!autoRunning)}
                         autoRunning={autoRunning}
                         finished={gameFinished}
+                        inProgress={inProgress}
                         interval={{
                             value: intervalInput,
                             min: MIN_INTERVAL_SECONDS,

@@ -1,9 +1,13 @@
+import { useEffect, useState } from 'react';
+
 interface GameControlsProps {
     onExtract: () => void;
     onReset: () => void;
     onToggleAuto: () => void;
     autoRunning: boolean;
     finished: boolean;
+    /** A game is under way, so resetting it asks for a second tap. */
+    inProgress: boolean;
     interval: {
         value: string;
         min: number;
@@ -23,8 +27,26 @@ export function GameControls({
     onToggleAuto,
     autoRunning,
     finished,
+    inProgress,
     interval,
 }: GameControlsProps) {
+    const [confirmingReset, setConfirmingReset] = useState(false);
+
+    useEffect(() => {
+        if (!confirmingReset) return;
+        const id = setTimeout(() => setConfirmingReset(false), 3000);
+        return () => clearTimeout(id);
+    }, [confirmingReset]);
+
+    const handleReset = () => {
+        if (inProgress && !confirmingReset) {
+            setConfirmingReset(true);
+            return;
+        }
+        setConfirmingReset(false);
+        onReset();
+    };
+
     return (
         // One row on mobile (reset, auto, seconds, draw); stacked in the desktop sidebar.
         <div className="flex flex-wrap items-center gap-2 border-t border-cream/10 bg-ink/90 p-3 backdrop-blur-md lg:panel lg:grid lg:grid-cols-[1fr_auto] lg:gap-2.5 lg:p-4">
@@ -41,6 +63,9 @@ export function GameControls({
                 className="order-last h-12 flex-1 cursor-pointer rounded-2xl bg-gradient-to-b from-gold-light to-gold text-base font-bold whitespace-nowrap text-ink shadow-[0_8px_24px_-8px_rgb(226_177_90/0.6)] transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none lg:order-none lg:col-span-2 lg:h-14 lg:text-xl"
             >
                 Estrai Numero
+                <kbd className="ml-3 hidden rounded-md border border-ink/25 px-1.5 py-0.5 align-middle font-sans text-[10px] font-semibold tracking-wider text-ink/60 uppercase lg:inline-block">
+                    Spazio
+                </kbd>
             </button>
 
             <button
@@ -97,11 +122,17 @@ export function GameControls({
 
             <button
                 type="button"
-                onClick={onReset}
-                className="order-first flex size-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full text-base font-medium text-cream/50 transition-colors hover:text-gold-light lg:order-none lg:col-span-2 lg:h-6 lg:w-auto lg:text-sm"
+                onClick={handleReset}
+                className={`order-first flex size-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full text-base font-medium transition-colors lg:order-none lg:col-span-2 lg:h-7 lg:w-auto lg:text-sm ${
+                    confirmingReset
+                        ? 'bg-crimson text-white'
+                        : 'text-cream/50 hover:text-gold-light'
+                }`}
             >
-                <span aria-hidden="true">↻</span>
-                <span className="sr-only lg:not-sr-only">Nuovo Gioco</span>
+                <span aria-hidden="true">{confirmingReset ? '✓' : '↻'}</span>
+                <span className="sr-only lg:not-sr-only">
+                    {confirmingReset ? 'Tocca ancora per ricominciare' : 'Nuovo Gioco'}
+                </span>
             </button>
         </div>
     );

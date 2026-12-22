@@ -71,6 +71,21 @@ html {
     color-scheme: dark;
 }
 
+:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 2px;
+}
+
+::selection {
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+}
+
+/* Rapid taps on "Estrai" must not zoom the page on phones. */
+button {
+    touch-action: manipulation;
+}
+
 @media print {
     @page {
         size: A4;
