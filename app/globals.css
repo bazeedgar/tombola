@@ -19,6 +19,33 @@
     --animate-land: land 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     --animate-shockwave: shockwave 0.8s ease-out forwards;
     --animate-spark: spark 0.75s ease-out forwards;
+    --animate-flip-in: flip-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    --animate-flip-out: flip-out 0.45s ease-in both;
+    --animate-deal: deal 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+
+    @keyframes deal {
+        from {
+            opacity: 0;
+            transform: translateY(-2.5rem) rotate(-9deg) scale(0.9);
+        }
+    }
+
+    @keyframes flip-in {
+        from {
+            opacity: 0;
+            transform: translateY(0.9em) rotateX(-100deg);
+        }
+        60% {
+            color: white;
+        }
+    }
+
+    @keyframes flip-out {
+        to {
+            opacity: 0;
+            transform: translateY(-0.9em) rotateX(100deg);
+        }
+    }
 
     @keyframes wobble {
         0%,
