@@ -19,8 +19,8 @@ const CARD_MARGIN_X = 4;
 const CARD_GAP_X = 10;
 const CARD_WIDTH_SINGLE = (PageSizes.A4[0] - 2 * CARD_MARGIN_X - CARD_GAP_X) / 2;
 const SHEETS_PER_PAGE = 2;
-const SHEET_GAP = 14;
-const SHEET_MARGIN = 12;
+const SHEET_GAP = 4;
+const SHEET_MARGIN = 6;
 // Width-to-height ratio of a sheet card; keeps it clearly wider than tall.
 const SHEET_CARD_ASPECT = 1.8;
 
