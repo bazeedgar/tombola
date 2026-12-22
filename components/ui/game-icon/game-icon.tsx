@@ -16,3 +16,15 @@ export function GameIcon({ className = 'h-16 w-16' }: GameIconProps) {
         />
     );
 }
+
+export function CardsIcon({ className = 'h-16 w-16' }: GameIconProps) {
+    return (
+        <Image
+            src={assetPath('/tombola-icona-trasparente.png')}
+            alt=""
+            width={96}
+            height={96}
+            className={className}
+        />
+    );
+}

@@ -1,4 +1,4 @@
-import { GameIcon } from '@/components/ui/game-icon/game-icon';
+import { GameIcon, CardsIcon } from '@/components/ui/game-icon/game-icon';
 import { Option } from '@/components/ui/options/option';
 
 export default function Home() {
@@ -18,7 +18,7 @@ export default function Home() {
                 <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                     <Option
                         href="/boards"
-                        icon="📋"
+                        icon={<CardsIcon />}
                         title="Crea Schede"
                         description="Genera e personalizza schede per la tombola. Scaricale in PDF."
                         cta="Vai alla sezione Schede"
