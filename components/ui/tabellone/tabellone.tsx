@@ -8,8 +8,8 @@
 interface TabelloneProps {
     extractedNumbers?: number[];
     lastNumber?: number | null;
-    /** Tooltip text for a number. */
-    describe?: (num: number) => string;
+    /** The number lit up while the next one is being revealed. */
+    spotlight?: number | null;
 }
 
 const TOTAL_NUMBERS = 90;
@@ -56,10 +56,18 @@ export function TabelloneProgress({ extracted }: TabelloneProgressProps) {
  * The token diameter (--d) follows the available space, so on desktop the board needs a parent
  * with a definite height (a sized flex column).
  */
-export function Tabellone({ extractedNumbers = [], lastNumber = null, describe }: TabelloneProps) {
+export function Tabellone({
+    extractedNumbers = [],
+    lastNumber = null,
+    spotlight = null,
+}: TabelloneProps) {
     const extractedSet = new Set(extractedNumbers);
 
     const tokenClassName = (num: number) => {
+        if (num === spotlight) {
+            // Lights up at once and fades out slowly, leaving a trail behind.
+            return 'z-10 scale-110 duration-0 bg-gold-light/35 text-white shadow-[0_0_0_2px_var(--color-gold-light),0_0_18px_4px_rgb(246_217_149/0.55)]';
+        }
         if (num === lastNumber) {
             return 'z-10 animate-pop bg-[radial-gradient(circle_at_35%_30%,#e8385f,#b5123b_60%,#850a29)] text-white shadow-[0_0_0_2px_var(--color-gold-light),0_0_20px_4px_rgb(246_217_149/0.4)] motion-reduce:animate-none';
         }
@@ -87,8 +95,7 @@ export function Tabellone({ extractedNumbers = [], lastNumber = null, describe }
                             {block.map((num) => (
                                 <div
                                     key={num}
-                                    title={describe?.(num)}
-                                    className={`relative flex size-[var(--d)] items-center justify-center rounded-full text-[length:calc(var(--d)*0.42)] leading-none font-bold tabular-nums transition-colors duration-500 ${tokenClassName(num)}`}
+                                    className={`relative flex size-[var(--d)] items-center justify-center rounded-full text-[length:calc(var(--d)*0.42)] leading-none font-bold tabular-nums transition-[color,background-color,box-shadow,scale] duration-500 ${tokenClassName(num)}`}
                                 >
                                     {num}
                                 </div>
