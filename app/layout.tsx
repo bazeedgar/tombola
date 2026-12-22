@@ -4,6 +4,7 @@ import './globals.css';
 import Nav from '@/components/ui/nav/nav';
 import Footer from '@/components/ui/footer/footer';
 import { assetPath } from '@/lib/asset-path';
+import { GameGuardProvider } from '@/lib/game-guard';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces' });
@@ -20,9 +21,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <link rel="apple-touch-icon" href={assetPath('/apple-touch-icon.png')} />
             </head>
             <body className="flex min-h-dvh flex-col font-sans antialiased">
-                <Nav />
-                {children}
-                <Footer />
+                <GameGuardProvider>
+                    <Nav />
+                    {children}
+                    <Footer />
+                </GameGuardProvider>
             </body>
         </html>
     );
