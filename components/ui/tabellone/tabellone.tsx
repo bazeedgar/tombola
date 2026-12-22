@@ -10,6 +10,34 @@ interface TabelloneProps {
 }
 
 const NUMBERS = Array.from({ length: 90 }, (_, i) => i + 1);
+const TOTAL_NUMBERS = NUMBERS.length;
+
+interface TabelloneCounterProps {
+    extracted: number;
+}
+
+export function TabelloneCounter({ extracted }: TabelloneCounterProps) {
+    return (
+        <p className="text-sm text-gray-600">
+            {extracted} / {TOTAL_NUMBERS} estratti
+        </p>
+    );
+}
+
+interface TabelloneProgressProps {
+    extracted: number;
+}
+
+export function TabelloneProgress({ extracted }: TabelloneProgressProps) {
+    return (
+        <div className="w-full bg-gray-200 rounded-full h-3 mb-6 overflow-hidden">
+            <div
+                className="bg-gradient-to-r from-purple-600 to-pink-600 h-full transition-all"
+                style={{ width: `${(extracted / TOTAL_NUMBERS) * 100}%` }}
+            />
+        </div>
+    );
+}
 
 export function Tabellone({ extractedNumbers = [], lastNumber = null }: TabelloneProps) {
     return (

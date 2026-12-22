@@ -1,11 +1,19 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import TombolaGame from '@/lib/tombola/game';
 import { neapolitan_smorfia, sicilian_smorfia } from '@/lib/tombola/smorfia';
-import { Tabellone } from '@/components/ui/tabellone/tabellone';
+import { ExtractedNumbers } from '@/components/ui/extracted-numbers/extracted-numbers';
+import {
+    Tabellone,
+    TabelloneCounter,
+    TabelloneProgress,
+} from '@/components/ui/tabellone/tabellone';
+import SmorfiaSelector, { SmorfiaType } from '@/components/ui/smorfia-selector/smorfia-selector';
 
-type SmorfiaType = 'neapolitan' | 'sicilian';
+const MIN_INTERVAL_SECONDS = 1;
+const MAX_INTERVAL_SECONDS = 300;
+const DEFAULT_INTERVAL_SECONDS = 5;
 
 type SmorfiaEntry = {
     text: string;
@@ -22,6 +30,14 @@ export default function GamePage() {
     const [lastNumber, setLastNumber] = useState<number | null>(null);
     const [gameFinished, setGameFinished] = useState(false);
     const [smorfiaType, setSmorfiaType] = useState<SmorfiaType>('neapolitan');
+    const [autoRunning, setAutoRunning] = useState(false);
+    const [intervalInput, setIntervalInput] = useState(String(DEFAULT_INTERVAL_SECONDS));
+    const extractRef = useRef<() => void>(() => {});
+
+    const intervalSeconds = Math.min(
+        MAX_INTERVAL_SECONDS,
+        Math.max(MIN_INTERVAL_SECONDS, Number(intervalInput) || MIN_INTERVAL_SECONDS)
+    );
 
     const handleExtractNumber = () => {
         gameRef.current ??= new TombolaGame();
@@ -33,15 +49,30 @@ export default function GamePage() {
 
             if (game.finished()) {
                 setGameFinished(true);
+                setAutoRunning(false);
             }
+        } else {
+            setAutoRunning(false);
         }
     };
+
+    // Keeps the interval calling the latest handler, which closes over the current extracted numbers.
+    useEffect(() => {
+        extractRef.current = handleExtractNumber;
+    });
+
+    useEffect(() => {
+        if (!autoRunning) return;
+        const id = setInterval(() => extractRef.current(), intervalSeconds * 1000);
+        return () => clearInterval(id);
+    }, [autoRunning, intervalSeconds]);
 
     const handleResetGame = () => {
         gameRef.current = new TombolaGame();
         setExtractedNumbers([]);
         setLastNumber(null);
         setGameFinished(false);
+        setAutoRunning(false);
     };
 
     const getSmorfia = (num: number) => {
@@ -54,7 +85,7 @@ export default function GamePage() {
     return (
         <main className="flex-1 bg-gradient-to-br from-[#93032e] via-[#6e0222] to-[#3f0116]">
             <section className="max-w-7xl mx-auto px-6 py-12">
-                <h2 className="text-4xl font-bold text-white mb-8">Gioca a Tombola</h2>
+                <ExtractedNumbers numbers={extractedNumbers} />
 
                 <div className="grid lg:grid-cols-3 gap-8">
                     {/* Main Game Area */}
@@ -101,33 +132,35 @@ export default function GamePage() {
                             </button>
                         </div>
 
-                        {/* Smorfia Type Selector */}
-                        <div className="bg-white bg-opacity-10 backdrop-blur rounded-xl p-6 mb-8">
-                            <label className="text-white font-semibold block mb-3">
-                                Dialetto Smorfia:
+                        {/* Automatic Extraction */}
+                        <div className="bg-white bg-opacity-10 backdrop-blur rounded-xl p-6 mb-8 flex flex-wrap items-end gap-4">
+                            <label className="flex flex-col gap-2 text-white font-semibold">
+                                Secondi tra un&apos;estrazione
+                                <input
+                                    type="number"
+                                    min={MIN_INTERVAL_SECONDS}
+                                    max={MAX_INTERVAL_SECONDS}
+                                    value={intervalInput}
+                                    onChange={(e) => setIntervalInput(e.target.value)}
+                                    onBlur={() => setIntervalInput(String(intervalSeconds))}
+                                    className="w-28 rounded-lg px-3 py-2 text-gray-800"
+                                />
                             </label>
-                            <div className="flex gap-4">
-                                <button
-                                    onClick={() => setSmorfiaType('neapolitan')}
-                                    className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-all ${
-                                        smorfiaType === 'neapolitan'
-                                            ? 'bg-purple-600 text-white'
-                                            : 'bg-white text-gray-800 hover:bg-gray-100'
-                                    }`}
-                                >
-                                    🇮🇹 Napoletana
-                                </button>
-                                <button
-                                    onClick={() => setSmorfiaType('sicilian')}
-                                    className={`flex-1 py-2 px-4 rounded-lg font-semibold transition-all ${
-                                        smorfiaType === 'sicilian'
-                                            ? 'bg-purple-600 text-white'
-                                            : 'bg-white text-gray-800 hover:bg-gray-100'
-                                    }`}
-                                >
-                                    🇸🇮 Siciliana
-                                </button>
-                            </div>
+                            <button
+                                onClick={() => setAutoRunning(!autoRunning)}
+                                disabled={gameFinished}
+                                className={`flex-1 font-bold py-2 px-6 rounded-lg transition-all shadow-lg disabled:bg-gray-400 disabled:cursor-not-allowed ${
+                                    autoRunning
+                                        ? 'bg-red-600 hover:bg-red-700 text-white'
+                                        : 'bg-white hover:bg-gray-100 text-gray-800'
+                                }`}
+                            >
+                                {autoRunning ? '⏸ Ferma automatica' : '▶️ Estrazione automatica'}
+                            </button>
+                        </div>
+
+                        <div className="mb-8">
+                            <SmorfiaSelector value={smorfiaType} onChange={setSmorfiaType} />
                         </div>
 
                         {/* Status */}
@@ -145,20 +178,10 @@ export default function GamePage() {
                         <div className="bg-white rounded-xl shadow-lg p-6 sticky top-6">
                             <div className="flex items-baseline justify-between mb-4">
                                 <h3 className="text-2xl font-bold text-gray-800">Tabellone</h3>
-                                <p className="text-sm text-gray-600">
-                                    {extractedNumbers.length} / 90 estratti
-                                </p>
+                                <TabelloneCounter extracted={extractedNumbers.length} />
                             </div>
 
-                            {/* Progress Bar */}
-                            <div className="w-full bg-gray-200 rounded-full h-3 mb-6 overflow-hidden">
-                                <div
-                                    className="bg-gradient-to-r from-purple-600 to-pink-600 h-full transition-all"
-                                    style={{
-                                        width: `${(extractedNumbers.length / 90) * 100}%`,
-                                    }}
-                                />
-                            </div>
+                            <TabelloneProgress extracted={extractedNumbers.length} />
 
                             <Tabellone
                                 extractedNumbers={extractedNumbers}

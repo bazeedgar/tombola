@@ -12,6 +12,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <meta charSet="UTF-8" />
                 <meta name="viewport" content="width=device-width" />
                 <link rel="manifest" href={assetPath('/site.webmanifest')} />
+                <link rel="apple-touch-icon" href={assetPath('/apple-touch-icon.png')} />
             </head>
             <body className="flex min-h-dvh flex-col">
                 <Nav />
