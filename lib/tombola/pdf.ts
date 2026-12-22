@@ -15,7 +15,9 @@ const LABEL_SIZE = 8;
 const BLACK = rgb(0, 0, 0);
 
 const CARDS_PER_PAGE = 12;
-const CARD_WIDTH_SINGLE = 245;
+const CARD_MARGIN_X = 4;
+const CARD_GAP_X = 10;
+const CARD_WIDTH_SINGLE = (PageSizes.A4[0] - 2 * CARD_MARGIN_X - CARD_GAP_X) / 2;
 const SHEETS_PER_PAGE = 2;
 const SHEET_GAP = 14;
 const SHEET_MARGIN = 12;
@@ -130,7 +132,6 @@ export async function buildBoardsPdf(
         const [pageWidth, pageHeight] = PageSizes.A4;
         const cols = 2;
         const rows = 6;
-        const gapX = pageWidth - 2 * MARGIN - 2 * CARD_WIDTH_SINGLE;
         const slotH = (pageHeight - 2 * MARGIN) / rows;
 
         for (let start = 0; start < entries.length; start += CARDS_PER_PAGE) {
@@ -138,7 +139,7 @@ export async function buildBoardsPdf(
             entries.slice(start, start + CARDS_PER_PAGE).forEach(({ board, label }, i) => {
                 const col = i % cols;
                 const row = Math.floor(i / cols);
-                const x = MARGIN + col * (CARD_WIDTH_SINGLE + gapX);
+                const x = CARD_MARGIN_X + col * (CARD_WIDTH_SINGLE + CARD_GAP_X);
                 const slotTop = pageHeight - MARGIN - row * slotH;
                 const yTop = slotTop - (slotH - cardHeight(CARD_WIDTH_SINGLE)) / 2;
                 drawCard(page, font, board, label, x, yTop, CARD_WIDTH_SINGLE);
