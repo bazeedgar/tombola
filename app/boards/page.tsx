@@ -96,6 +96,11 @@ export default function BoardsPage() {
                                             Ogni foglio contiene tutti i numeri da 1 a 90.
                                         </p>
                                     )}
+                                    {mode === 'cards' && (
+                                        <p className="text-[11px] whitespace-nowrap text-gray-500 mt-2">
+                                            12 cartelle per foglio.
+                                        </p>
+                                    )}
                                 </div>
 
                                 <div>
