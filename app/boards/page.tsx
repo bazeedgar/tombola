@@ -26,19 +26,35 @@ function createUnits(mode: Mode, count: number): Unit[] {
     return Array.from({ length: count }, () => [boards.next().value]);
 }
 
+const PREVIEW_UNITS: Record<Mode, number> = { cards: 4, sheets: 1 };
+const CARDS_PER_PAGE = 12;
+const SHEETS_PER_PAGE = 2;
+const TILTS = ['-rotate-2', 'rotate-1', 'rotate-2', '-rotate-1'];
+
+function plural(amount: number, one: string, many: string) {
+    return `${amount} ${amount === 1 ? one : many}`;
+}
+
+function summary(mode: Mode, count: number) {
+    const pages = Math.ceil(count / (mode === 'cards' ? CARDS_PER_PAGE : SHEETS_PER_PAGE));
+    const what =
+        mode === 'cards' ? plural(count, 'cartella', 'cartelle') : plural(count, 'foglio', 'fogli');
+    return `${what} · ${plural(pages, 'pagina', 'pagine')} A4`;
+}
+
 export default function BoardsPage() {
     const [mode, setMode] = useState<Mode>('cards');
     const [count, setCount] = useState(12);
     const [countInput, setCountInput] = useState('12');
     const [text, setText] = useState('');
-    // Single unit shown as a preview, tagged with the mode it was generated for so it can never be shown under another mode.
-    const [preview, setPreview] = useState<{ mode: Mode; unit: Unit } | null>(null);
+    // Sample shown as a preview, tagged with the mode it was generated for so it can never be shown under another mode.
+    const [preview, setPreview] = useState<{ mode: Mode; units: Unit[] } | null>(null);
     const [downloading, setDownloading] = useState(false);
 
     useEffect(() => {
         // Must run after mount: Math.random() during prerender breaks the build and hydration.
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setPreview({ mode, unit: createUnits(mode, 1)[0] });
+        setPreview({ mode, units: createUnits(mode, PREVIEW_UNITS[mode]) });
     }, [mode]);
 
     const handleModeChange = (next: Mode) => {
@@ -65,15 +81,15 @@ export default function BoardsPage() {
 
     return (
         <>
-            <main className="flex-1 bg-stage">
-                <section className="max-w-7xl mx-auto px-3 py-6 lg:px-6 lg:py-10">
+            <main className="flex flex-1 flex-col justify-center bg-stage">
+                <section className="w-full max-w-7xl mx-auto px-3 py-6 lg:px-6 lg:py-8">
                     <h2 className="mb-6 font-display text-3xl font-bold tracking-tight lg:text-4xl">
                         Crea le tue <span className="text-gold italic">Cartelle</span>
                     </h2>
 
-                    <div className="grid lg:grid-cols-3 gap-5">
+                    <div className="grid lg:grid-cols-3 gap-5 lg:min-h-[min(36rem,calc(100dvh-14rem))]">
                         <div className="lg:col-span-1">
-                            <div className="panel sticky top-6 space-y-5 p-5 lg:p-6">
+                            <div className="panel flex h-full flex-col gap-5 p-5 lg:p-6">
                                 <h3 className="font-display text-xl font-bold">
                                     Personalizzazione
                                 </h3>
@@ -159,46 +175,64 @@ export default function BoardsPage() {
                                     type="button"
                                     onClick={handleDownload}
                                     disabled={downloading}
-                                    className="w-full cursor-pointer rounded-2xl bg-gradient-to-b from-gold-light to-gold px-4 py-3 text-lg font-bold text-ink shadow-[0_8px_24px_-8px_rgb(226_177_90/0.6)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+                                    className="mt-auto w-full cursor-pointer rounded-2xl bg-gradient-to-b from-gold-light to-gold px-4 py-3 text-lg font-bold text-ink shadow-[0_8px_24px_-8px_rgb(226_177_90/0.6)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
                                 >
                                     {downloading ? 'Creazione PDF…' : 'Scarica PDF'}
                                 </button>
                             </div>
                         </div>
 
-                        <div className="hidden md:block lg:col-span-2">
-                            {preview?.mode === mode && (
-                                <div className="panel flex animate-rise flex-col items-center gap-6 overflow-hidden px-8 pt-5 pb-12 motion-reduce:animate-none">
-                                    <p className="self-start text-xs font-semibold tracking-widest text-cream/45 uppercase">
+                        <div className="hidden md:flex md:flex-col lg:col-span-2">
+                            <div className="panel flex h-[30rem] flex-col gap-3 p-4 lg:h-auto lg:flex-1">
+                                <div className="flex items-baseline justify-between gap-4 px-1 text-xs">
+                                    <p className="font-semibold tracking-widest text-cream/45 uppercase">
                                         Anteprima
                                     </p>
-
-                                    {mode === 'cards' ? (
-                                        <div className="w-full max-w-[540px]">
-                                            <Stack>
-                                                <Card
-                                                    numbers={preview.unit[0]}
-                                                    text={cardLabel(mode, text, 0, 0)}
-                                                />
-                                            </Stack>
-                                        </div>
-                                    ) : (
-                                        <div className="w-full max-w-[600px]">
-                                            <Stack>
-                                                <div className="grid grid-cols-2 gap-3 border-2 border-black bg-white p-3">
-                                                    {preview.unit.map((board, b) => (
-                                                        <Card
-                                                            key={b}
-                                                            numbers={board}
-                                                            text={cardLabel(mode, text, 0, b)}
-                                                        />
-                                                    ))}
-                                                </div>
-                                            </Stack>
-                                        </div>
-                                    )}
+                                    <p className="font-semibold text-gold-light tabular-nums">
+                                        {summary(mode, count)}
+                                    </p>
                                 </div>
-                            )}
+
+                                {/* The "table" the paper lies on. It takes the leftover height, and the preview scales to fit. */}
+                                <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-[radial-gradient(rgb(248_240_223/0.07)_1px,transparent_1px),radial-gradient(ellipse_at_center,rgb(122_14_44/0.45),rgb(0_0_0/0.4))] bg-[length:14px_14px,100%_100%] shadow-[inset_0_2px_12px_rgb(0_0_0/0.5)] [container-type:size]">
+                                    <div className="absolute inset-0 flex items-center justify-center">
+                                        {preview?.mode !== mode ? null : mode === 'cards' ? (
+                                            <div className="grid grid-cols-[repeat(2,var(--card))] gap-x-6 gap-y-5 [--card:min(calc((100cqw-4rem)/2),calc((100cqh-5.5rem)/0.75),22rem)]">
+                                                {preview.units.map((unit, i) => (
+                                                    <div
+                                                        key={i}
+                                                        className="animate-deal motion-reduce:animate-none"
+                                                        style={{ animationDelay: `${i * 90}ms` }}
+                                                    >
+                                                        <div
+                                                            className={`shadow-[0_14px_28px_-8px_rgb(0_0_0/0.75)] transition duration-300 hover:scale-105 hover:rotate-0 ${TILTS[i]}`}
+                                                        >
+                                                            <Card
+                                                                numbers={unit[0]}
+                                                                text={cardLabel(mode, text, i, 0)}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="w-[var(--sheet)] -translate-x-2 -translate-y-2 animate-deal [--sheet:min(calc(100cqw-6rem),calc((100cqh-12rem)/0.55),40rem)] motion-reduce:animate-none">
+                                                <Stack>
+                                                    <div className="grid grid-cols-2 gap-3 border-2 border-black bg-white p-3">
+                                                        {preview.units[0].map((board, b) => (
+                                                            <Card
+                                                                key={b}
+                                                                numbers={board}
+                                                                text={cardLabel(mode, text, 0, b)}
+                                                            />
+                                                        ))}
+                                                    </div>
+                                                </Stack>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
