@@ -60,7 +60,7 @@ export default function BoardsPage() {
         <>
             <main className="flex-1 bg-gradient-to-br from-[#93032e] via-[#6e0222] to-[#3f0116]">
                 <section className="max-w-7xl mx-auto px-6 py-12">
-                    <h2 className="text-4xl font-bold text-white mb-8">Crea Cartelle di Tombola</h2>
+                    <h2 className="text-4xl font-bold text-white mb-8">Crea le tue Cartelle</h2>
 
                     <div className="grid lg:grid-cols-3 gap-8">
                         <div className="lg:col-span-1">

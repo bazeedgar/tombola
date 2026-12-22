@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { assetPath } from '@/lib/asset-path';
 
 export default function Footer() {
     const repoUrl = 'https://github.com/gerzin/tombola';
@@ -9,7 +10,7 @@ export default function Footer() {
                 <div className="mt-4 flex justify-center">
                     <a href={repoUrl} className="inline-block hover:opacity-80 transition-opacity">
                         <Image
-                            src="/GitHub_Lockup_White_Clearspace.svg"
+                            src={assetPath('/GitHub_Lockup_White_Clearspace.svg')}
                             alt="GitHub"
                             width={120}
                             height={40}
