@@ -12,6 +12,11 @@ const LIMITS: Record<Mode, { min: number; max: number }> = {
     sheets: { min: 1, max: 200 },
 };
 
+const LABEL = 'mb-2 block text-sm font-semibold text-cream/80';
+const HINT = 'mt-1.5 text-xs text-cream/45';
+const FIELD =
+    'w-full rounded-xl border border-cream/10 bg-black/35 px-4 py-2.5 text-base text-cream outline-none transition-colors placeholder:text-cream/30 focus:border-gold/70';
+
 function createUnits(mode: Mode, count: number): Unit[] {
     if (mode === 'sheets') {
         const sheets = generateSheet();
@@ -60,31 +65,32 @@ export default function BoardsPage() {
 
     return (
         <>
-            <main className="flex-1 bg-gradient-to-br from-[#93032e] via-[#6e0222] to-[#3f0116]">
-                <section className="max-w-7xl mx-auto px-6 py-12">
-                    <h2 className="text-4xl font-bold text-white mb-8">Crea le tue Cartelle</h2>
+            <main className="flex-1 bg-stage">
+                <section className="max-w-7xl mx-auto px-3 py-6 lg:px-6 lg:py-10">
+                    <h2 className="mb-6 font-display text-3xl font-bold tracking-tight lg:text-4xl">
+                        Crea le tue <span className="text-gold italic">Cartelle</span>
+                    </h2>
 
-                    <div className="grid lg:grid-cols-3 gap-8">
+                    <div className="grid lg:grid-cols-3 gap-5">
                         <div className="lg:col-span-1">
-                            <div className="bg-white rounded-xl shadow-lg p-6 sticky top-6 space-y-5">
-                                <h3 className="text-2xl font-bold text-gray-800">
+                            <div className="panel sticky top-6 space-y-5 p-5 lg:p-6">
+                                <h3 className="font-display text-xl font-bold">
                                     Personalizzazione
                                 </h3>
 
                                 <div>
-                                    <span className="block text-sm font-semibold text-gray-700 mb-2">
-                                        Tipo
-                                    </span>
-                                    <div className="grid grid-cols-2 gap-2">
+                                    <span className={LABEL}>Tipo</span>
+                                    <div className="grid grid-cols-2 gap-1 rounded-full border border-cream/10 bg-black/35 p-1">
                                         {(['cards', 'sheets'] as const).map((value) => (
                                             <button
                                                 key={value}
                                                 type="button"
+                                                aria-pressed={mode === value}
                                                 onClick={() => handleModeChange(value)}
-                                                className={`py-2 px-3 rounded-lg font-semibold border transition-all ${
+                                                className={`cursor-pointer rounded-full px-3 py-2 text-sm font-semibold transition-colors ${
                                                     mode === value
-                                                        ? 'bg-[#93032e] text-white border-[#93032e]'
-                                                        : 'bg-white text-gray-700 border-gray-300 hover:border-[#93032e]'
+                                                        ? 'bg-cream text-ink shadow-lg'
+                                                        : 'text-cream/60 hover:text-cream'
                                                 }`}
                                             >
                                                 {value === 'cards'
@@ -93,23 +99,15 @@ export default function BoardsPage() {
                                             </button>
                                         ))}
                                     </div>
-                                    {mode === 'sheets' && (
-                                        <p className="text-[11px] whitespace-nowrap text-gray-500 mt-2">
-                                            Ogni foglio contiene tutti i numeri da 1 a 90.
-                                        </p>
-                                    )}
-                                    {mode === 'cards' && (
-                                        <p className="text-[11px] whitespace-nowrap text-gray-500 mt-2">
-                                            12 cartelle per foglio.
-                                        </p>
-                                    )}
+                                    <p className={HINT}>
+                                        {mode === 'sheets'
+                                            ? 'Ogni foglio contiene tutti i numeri da 1 a 90.'
+                                            : '12 cartelle per foglio.'}
+                                    </p>
                                 </div>
 
                                 <div>
-                                    <label
-                                        htmlFor="count"
-                                        className="block text-sm font-semibold text-gray-700 mb-2"
-                                    >
+                                    <label htmlFor="count" className={LABEL}>
                                         {mode === 'cards'
                                             ? 'Numero di cartelle'
                                             : 'Numero di fogli'}
@@ -134,18 +132,13 @@ export default function BoardsPage() {
                                         onBlur={() => {
                                             setCountInput(String(count));
                                         }}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#93032e]"
+                                        className={FIELD}
                                     />
-                                    <p className="text-xs text-gray-500 mt-1">
-                                        Massimo {LIMITS[mode].max}
-                                    </p>
+                                    <p className={HINT}>Massimo {LIMITS[mode].max}</p>
                                 </div>
 
                                 <div>
-                                    <label
-                                        htmlFor="text"
-                                        className="block text-sm font-semibold text-gray-700 mb-2"
-                                    >
+                                    <label htmlFor="text" className={LABEL}>
                                         Testo (opzionale)
                                     </label>
                                     <input
@@ -155,9 +148,9 @@ export default function BoardsPage() {
                                         maxLength={TEXT_MAX_LENGTH}
                                         onChange={(e) => setText(e.target.value)}
                                         placeholder="es. Estrazione X"
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#93032e]"
+                                        className={FIELD}
                                     />
-                                    <p className="text-xs text-gray-500 mt-1">
+                                    <p className={HINT}>
                                         {text.length}/{TEXT_MAX_LENGTH} caratteri
                                     </p>
                                 </div>
@@ -166,7 +159,7 @@ export default function BoardsPage() {
                                     type="button"
                                     onClick={handleDownload}
                                     disabled={downloading}
-                                    className="w-full bg-[#93032e] hover:bg-[#6e0222] disabled:opacity-60 text-white font-bold py-3 px-4 rounded-lg transition-all shadow-lg"
+                                    className="w-full cursor-pointer rounded-2xl bg-gradient-to-b from-gold-light to-gold px-4 py-3 text-lg font-bold text-ink shadow-[0_8px_24px_-8px_rgb(226_177_90/0.6)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
                                 >
                                     {downloading ? 'Creazione PDF…' : 'Scarica PDF'}
                                 </button>
@@ -175,8 +168,10 @@ export default function BoardsPage() {
 
                         <div className="hidden md:block lg:col-span-2">
                             {preview?.mode === mode && (
-                                <div className="flex flex-col items-center gap-6">
-                                    <p className="text-white font-semibold">Anteprima</p>
+                                <div className="panel flex animate-rise flex-col items-center gap-6 overflow-hidden px-8 pt-5 pb-12 motion-reduce:animate-none">
+                                    <p className="self-start text-xs font-semibold tracking-widest text-cream/45 uppercase">
+                                        Anteprima
+                                    </p>
 
                                     {mode === 'cards' ? (
                                         <div className="w-full max-w-[540px]">

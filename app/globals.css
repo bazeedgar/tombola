@@ -1,11 +1,74 @@
 @import 'tailwindcss';
 
+@theme inline {
+    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-fraunces), Georgia, serif;
+}
+
+@theme {
+    --color-ink: #140d0e;
+    --color-cream: #f8f0df;
+    --color-gold: #e2b15a;
+    --color-gold-light: #f6d995;
+    --color-crimson: #b5123b;
+
+    --animate-token: token-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    --animate-rise: rise 0.45s ease-out both;
+    --animate-pop: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    --animate-countdown: countdown linear forwards;
+
+    @keyframes token-in {
+        from {
+            opacity: 0;
+            transform: translateY(-30%) scale(0.5) rotate(-35deg);
+        }
+    }
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(0.75rem);
+        }
+    }
+
+    @keyframes pop {
+        from {
+            transform: scale(1.6);
+        }
+    }
+
+    @keyframes countdown {
+        to {
+            stroke-dashoffset: 100;
+        }
+    }
+}
+
+/* The dark stage behind every page: a soft tombola-red light from the top. */
+@utility bg-stage {
+    background-color: var(--color-ink);
+    background-image:
+        radial-gradient(70rem 34rem at 50% -8rem, rgb(122 14 44 / 0.65), transparent 70%),
+        radial-gradient(40rem 30rem at 100% 100%, rgb(122 14 44 / 0.18), transparent 70%);
+}
+
+@utility panel {
+    border: 1px solid rgb(248 240 223 / 0.09);
+    border-radius: var(--radius-3xl);
+    background-color: rgb(248 240 223 / 0.035);
+    box-shadow:
+        0 24px 48px -24px rgb(0 0 0 / 0.7),
+        inset 0 1px 0 rgb(248 240 223 / 0.05);
+}
+
 body {
     background-color: #000;
+    color: var(--color-cream);
 }
 
 html {
     background-color: #000;
+    color-scheme: dark;
 }
 
 @media print {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import TombolaGame from '@/lib/tombola/game';
 import { neapolitan_smorfia, sicilian_smorfia } from '@/lib/tombola/smorfia';
 import { ExtractedNumbers } from '@/components/ui/extracted-numbers/extracted-numbers';
+import { GameControls } from '@/components/ui/game-controls/game-controls';
 import { LargeNumberDisplay } from '@/components/ui/large-number-display/large-number-display';
 import {
     Tabellone,
@@ -15,6 +16,9 @@ import SmorfiaSelector, { SmorfiaType } from '@/components/ui/smorfia-selector/s
 const MIN_INTERVAL_SECONDS = 1;
 const MAX_INTERVAL_SECONDS = 300;
 const DEFAULT_INTERVAL_SECONDS = 5;
+
+const clampInterval = (seconds: number) =>
+    Math.min(MAX_INTERVAL_SECONDS, Math.max(MIN_INTERVAL_SECONDS, Math.round(seconds)));
 
 type SmorfiaEntry = {
     text: string;
@@ -32,13 +36,26 @@ export default function GamePage() {
     const [gameFinished, setGameFinished] = useState(false);
     const [smorfiaType, setSmorfiaType] = useState<SmorfiaType>('neapolitan');
     const [autoRunning, setAutoRunning] = useState(false);
+    const [intervalSeconds, setIntervalSeconds] = useState(DEFAULT_INTERVAL_SECONDS);
+    // Raw text of the field, so it can be emptied while typing.
     const [intervalInput, setIntervalInput] = useState(String(DEFAULT_INTERVAL_SECONDS));
     const extractRef = useRef<() => void>(() => {});
 
-    const intervalSeconds = Math.min(
-        MAX_INTERVAL_SECONDS,
-        Math.max(MIN_INTERVAL_SECONDS, Number(intervalInput) || MIN_INTERVAL_SECONDS)
-    );
+    const applyInterval = (seconds: number) => {
+        const next = clampInterval(seconds);
+        setIntervalSeconds(next);
+        setIntervalInput(String(next));
+    };
+
+    const handleIntervalChange = (value: string) => {
+        setIntervalInput(value);
+        const seconds = Number(value);
+        if (value !== '' && clampInterval(seconds) === seconds) setIntervalSeconds(seconds);
+    };
+
+    const handleIntervalBlur = () => {
+        applyInterval(intervalInput === '' ? intervalSeconds : Number(intervalInput));
+    };
 
     const handleExtractNumber = () => {
         gameRef.current ??= new TombolaGame();
@@ -57,16 +74,17 @@ export default function GamePage() {
         }
     };
 
-    // Keeps the interval calling the latest handler, which closes over the current extracted numbers.
+    // Keeps the timer calling the latest handler, which closes over the current extracted numbers.
     useEffect(() => {
         extractRef.current = handleExtractNumber;
     });
 
+    // Restarts after every draw (manual ones too), so it stays in step with the countdown.
     useEffect(() => {
         if (!autoRunning) return;
-        const id = setInterval(() => extractRef.current(), intervalSeconds * 1000);
-        return () => clearInterval(id);
-    }, [autoRunning, intervalSeconds]);
+        const id = setTimeout(() => extractRef.current(), intervalSeconds * 1000);
+        return () => clearTimeout(id);
+    }, [autoRunning, intervalSeconds, extractedNumbers.length]);
 
     const handleResetGame = () => {
         gameRef.current = new TombolaGame();
@@ -84,94 +102,62 @@ export default function GamePage() {
     };
 
     return (
-        <main className="flex-1 bg-gradient-to-br from-[#93032e] via-[#6e0222] to-[#3f0116]">
-            <section className="max-w-7xl mx-auto px-6 py-12">
-                <div className="grid lg:grid-cols-3 gap-8">
-                    {/* Main Game Area */}
-                    <div className="lg:col-span-1">
-                        {/* Large Number Display */}
-                        <LargeNumberDisplay
-                            number={lastNumber}
-                            smorfia={lastNumber !== null ? getSmorfia(lastNumber) : undefined}
-                        />
+        <main className="flex-1 bg-stage">
+            <h1 className="sr-only">Gioca a Tombola</h1>
 
-                        {/* Control Buttons */}
-                        <div className="flex gap-4 mb-8">
-                            <button
-                                onClick={handleExtractNumber}
-                                disabled={gameFinished}
-                                className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-bold py-4 px-6 rounded-lg text-xl transition-all shadow-lg hover:shadow-xl disabled:cursor-not-allowed"
-                            >
-                                🎲 Estrai Numero
-                            </button>
-                            <button
-                                onClick={handleResetGame}
-                                className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl"
-                            >
-                                🔄 Nuovo Gioco
-                            </button>
-                        </div>
-
-                        {/* Automatic Extraction */}
-                        <div className="bg-white bg-opacity-10 backdrop-blur rounded-xl p-6 mb-8 flex flex-wrap items-end gap-4">
-                            <label className="flex flex-col gap-2 text-white font-semibold">
-                                Secondi tra un&apos;estrazione
-                                <input
-                                    type="number"
-                                    min={MIN_INTERVAL_SECONDS}
-                                    max={MAX_INTERVAL_SECONDS}
-                                    value={intervalInput}
-                                    onChange={(e) => setIntervalInput(e.target.value)}
-                                    onBlur={() => setIntervalInput(String(intervalSeconds))}
-                                    className="w-28 rounded-lg px-3 py-2 text-gray-800"
-                                />
-                            </label>
-                            <button
-                                onClick={() => setAutoRunning(!autoRunning)}
-                                disabled={gameFinished}
-                                className={`flex-1 font-bold py-2 px-6 rounded-lg transition-all shadow-lg disabled:bg-gray-400 disabled:cursor-not-allowed ${
-                                    autoRunning
-                                        ? 'bg-red-600 hover:bg-red-700 text-white'
-                                        : 'bg-white hover:bg-gray-100 text-gray-800'
-                                }`}
-                            >
-                                {autoRunning ? '⏸ Ferma automatica' : '▶️ Estrazione automatica'}
-                            </button>
-                        </div>
-
-                        <div className="mb-8">
-                            <SmorfiaSelector value={smorfiaType} onChange={setSmorfiaType} />
-                        </div>
-
-                        {/* Status */}
-                        {gameFinished && (
-                            <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-xl p-6 shadow-lg">
-                                <p className="text-2xl font-bold text-center">
-                                    🎉 Gioco Finito! Tutti i numeri sono stati estratti.
-                                </p>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Tabellone with extracted numbers */}
-                    <div className="lg:col-span-2 lg:order-first">
-                        <div className="bg-white rounded-xl shadow-lg p-6 sticky top-6">
-                            <div className="flex items-baseline justify-between mb-4">
-                                <h3 className="text-2xl font-bold text-gray-800">Tabellone</h3>
-                                <TabelloneCounter extracted={extractedNumbers.length} />
-                            </div>
-
-                            <TabelloneProgress extracted={extractedNumbers.length} />
-
-                            <Tabellone
-                                extractedNumbers={extractedNumbers}
-                                lastNumber={lastNumber}
-                            />
-                        </div>
-                    </div>
+            {/* Mobile: number, tabellone, history, then controls stuck to the bottom of the screen. */}
+            <div className="max-w-7xl mx-auto flex flex-col gap-3 px-3 pt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-5 lg:gap-y-4 lg:px-6 lg:py-5">
+                <div className="lg:col-start-2 lg:row-start-1">
+                    <LargeNumberDisplay
+                        number={lastNumber}
+                        smorfia={lastNumber !== null ? getSmorfia(lastNumber) : undefined}
+                        countdown={
+                            autoRunning
+                                ? {
+                                      seconds: intervalSeconds,
+                                      key: `${extractedNumbers.length}-${intervalSeconds}`,
+                                  }
+                                : undefined
+                        }
+                        header={<SmorfiaSelector value={smorfiaType} onChange={setSmorfiaType} />}
+                    />
                 </div>
-                <ExtractedNumbers numbers={extractedNumbers} />
-            </section>
+
+                <div className="flex flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:gap-4 lg:self-start">
+                    <section className="panel p-3 lg:p-5">
+                        <div className="mb-2 flex items-baseline justify-between">
+                            <h2 className="font-display text-xl font-bold lg:text-2xl">
+                                Tabellone
+                            </h2>
+                            <TabelloneCounter extracted={extractedNumbers.length} />
+                        </div>
+
+                        <TabelloneProgress extracted={extractedNumbers.length} />
+
+                        <Tabellone extractedNumbers={extractedNumbers} lastNumber={lastNumber} />
+                    </section>
+
+                    <ExtractedNumbers numbers={extractedNumbers} />
+                </div>
+
+                <div className="sticky bottom-0 z-20 -mx-3 lg:static lg:col-start-2 lg:row-start-2 lg:mx-0 lg:self-start">
+                    <GameControls
+                        onExtract={handleExtractNumber}
+                        onReset={handleResetGame}
+                        onToggleAuto={() => setAutoRunning(!autoRunning)}
+                        autoRunning={autoRunning}
+                        finished={gameFinished}
+                        interval={{
+                            value: intervalInput,
+                            min: MIN_INTERVAL_SECONDS,
+                            max: MAX_INTERVAL_SECONDS,
+                            onChange: handleIntervalChange,
+                            onBlur: handleIntervalBlur,
+                            onStep: (delta) => applyInterval(intervalSeconds + delta),
+                        }}
+                    />
+                </div>
+            </div>
         </main>
     );
 }

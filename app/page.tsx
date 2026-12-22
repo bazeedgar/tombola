@@ -3,19 +3,21 @@ import { Option } from '@/components/ui/options/option';
 
 export default function Home() {
     return (
-        <main className="flex-1 bg-gradient-to-br from-[#93032e] via-[#6e0222] to-[#3f0116]">
+        <main className="flex flex-1 items-center bg-stage">
             {/* Hero Section */}
-            <section className="max-w-7xl mx-auto px-6 py-20">
-                <div className="text-center mb-16">
-                    <h2 className="text-6xl font-bold text-white mb-4">Benvenuto a Tombola</h2>
-                    <p className="text-xl text-blue-100 max-w-2xl mx-auto">
+            <section className="w-full max-w-7xl mx-auto px-4 py-10 lg:px-6 lg:py-16">
+                <div className="mb-8 text-center lg:mb-14">
+                    <h2 className="mb-4 font-display text-4xl font-bold tracking-tight text-balance text-cream sm:text-6xl">
+                        Benvenuto a <span className="text-gold italic">Tombola</span>
+                    </h2>
+                    <p className="mx-auto max-w-xl text-base text-balance text-cream/65 sm:text-lg">
                         Gioca a Tombola online o crea e stampa schede personalizzate per il tuo
                         evento
                     </p>
                 </div>
 
                 {/* Main Options */}
-                <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div className="grid md:grid-cols-2 gap-4 lg:gap-6 max-w-4xl mx-auto">
                     <Option
                         href="/boards"
                         icon={<CardsIcon />}

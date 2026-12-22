@@ -4,18 +4,24 @@ interface ExtractedNumbersProps {
 
 export function ExtractedNumbers({ numbers }: ExtractedNumbersProps) {
     return (
-        <div className="bg-white bg-opacity-10 backdrop-blur rounded-xl p-4">
-            <p className="text-white font-semibold mb-3">Numeri estratti in ordine</p>
+        <div className="panel p-4">
+            <p className="mb-3 text-xs font-semibold tracking-widest text-cream/45 uppercase">
+                Numeri estratti in ordine
+            </p>
             {numbers.length === 0 ? (
-                <p className="text-white/70 text-sm">Nessun numero estratto</p>
+                <p className="text-sm text-cream/40">Nessun numero estratto</p>
             ) : (
-                <ol className="flex flex-wrap gap-2">
+                <ol className="flex flex-wrap gap-1.5">
                     {numbers.map((num, index) => (
                         <li
                             key={num}
-                            className="flex items-center gap-1 rounded-full bg-white px-3 py-1 font-bold text-gray-800 shadow"
+                            title={`Estrazione n. ${index + 1}`}
+                            className={`flex size-9 animate-pop items-center justify-center rounded-full text-sm font-bold tabular-nums motion-reduce:animate-none ${
+                                index === numbers.length - 1
+                                    ? 'bg-crimson text-white ring-2 ring-gold-light'
+                                    : 'bg-cream/10 text-cream/80'
+                            }`}
                         >
-                            <span className="text-xs text-purple-600">{index + 1}.</span>
                             {num}
                         </li>
                     ))}

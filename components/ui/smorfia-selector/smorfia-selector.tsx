@@ -15,44 +15,50 @@ interface SmorfiaSelectorProps {
 
 export default function SmorfiaSelector({ value, onChange }: SmorfiaSelectorProps) {
     return (
-        <div className="bg-white bg-opacity-10 backdrop-blur rounded-xl p-6">
-            <span className="block text-white font-semibold mb-4">Dialetto Smorfia</span>
-            <div role="radiogroup" aria-label="Dialetto Smorfia" className="grid grid-cols-2 gap-4">
-                {OPTIONS.map((option) => {
-                    const selected = value === option.value;
-                    return (
-                        <button
-                            key={option.value}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            onClick={() => onChange(option.value)}
-                            className={`flex flex-col items-center gap-3 rounded-xl p-4 font-semibold transition-all ${
+        <div
+            role="radiogroup"
+            aria-label="Dialetto Smorfia"
+            className="relative grid grid-cols-2 rounded-full border border-cream/10 bg-black/35 p-1"
+        >
+            {/* Thumb that slides under the selected option. */}
+            <span
+                aria-hidden="true"
+                className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-cream shadow-lg transition-transform duration-300 ease-out ${
+                    value === OPTIONS[1].value ? 'translate-x-full' : ''
+                }`}
+            />
+            {OPTIONS.map((option) => {
+                const selected = value === option.value;
+                return (
+                    <button
+                        key={option.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => onChange(option.value)}
+                        className={`group relative flex cursor-pointer items-center justify-center gap-2 rounded-full py-0.5 text-sm font-semibold transition-colors duration-300 ${
+                            selected ? 'text-ink' : 'text-cream/60 hover:text-cream'
+                        }`}
+                    >
+                        <span
+                            className={`relative block size-9 shrink-0 overflow-hidden rounded-full bg-white ring-2 transition lg:size-11 ${
                                 selected
-                                    ? 'bg-white text-gray-800 shadow-xl'
-                                    : 'bg-white/10 text-white hover:bg-white/20'
+                                    ? 'ring-gold'
+                                    : 'opacity-75 ring-cream/20 group-hover:opacity-100'
                             }`}
                         >
-                            <span
-                                className={`relative block h-20 w-20 overflow-hidden rounded-full border-4 bg-white transition-all ${
-                                    selected
-                                        ? 'border-yellow-400 scale-110'
-                                        : 'border-white/60 opacity-80'
-                                }`}
-                            >
-                                <Image
-                                    src={assetPath(option.src)}
-                                    alt=""
-                                    fill
-                                    sizes="80px"
-                                    className="object-cover"
-                                />
-                            </span>
-                            {option.label}
-                        </button>
-                    );
-                })}
-            </div>
+                            <Image
+                                src={assetPath(option.src)}
+                                alt=""
+                                fill
+                                sizes="44px"
+                                className="object-contain p-0.5"
+                            />
+                        </span>
+                        {option.label}
+                    </button>
+                );
+            })}
         </div>
     );
 }

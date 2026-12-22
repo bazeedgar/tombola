@@ -16,7 +16,7 @@ const meta = {
     tags: ['autodocs'],
     decorators: [
         (Story) => (
-            <div className="w-[640px]">
+            <div className="w-[640px] bg-ink p-4">
                 <Story />
             </div>
         ),
