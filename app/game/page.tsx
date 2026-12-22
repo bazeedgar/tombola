@@ -86,8 +86,6 @@ export default function GamePage() {
     return (
         <main className="flex-1 bg-gradient-to-br from-[#93032e] via-[#6e0222] to-[#3f0116]">
             <section className="max-w-7xl mx-auto px-6 py-12">
-                <ExtractedNumbers numbers={extractedNumbers} />
-
                 <div className="grid lg:grid-cols-3 gap-8">
                     {/* Main Game Area */}
                     <div className="lg:col-span-1">
@@ -172,6 +170,7 @@ export default function GamePage() {
                         </div>
                     </div>
                 </div>
+                <ExtractedNumbers numbers={extractedNumbers} />
             </section>
         </main>
     );
