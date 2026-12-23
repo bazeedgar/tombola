@@ -13,7 +13,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     return (
         <html lang="it" className={`${inter.variable} ${fraunces.variable}`}>
             <head>
-                <title>Tombola</title>
+                <title>Tombola online gratis – Gioca a Tombola</title>
                 <meta charSet="UTF-8" />
                 <meta name="viewport" content="width=device-width" />
                 <meta name="theme-color" content="#000000" />
