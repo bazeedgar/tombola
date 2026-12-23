@@ -9,15 +9,22 @@ const MAX_WAIT_MS = 6 * 60 * 1000;
 const EXTRA_DURATION_MS = 7 * 1000;
 
 const LETTER_DELAY_MS = 22;
+// Long phrases ripple faster, so that their animation doesn't drag on.
+const MAX_STAGGER_MS = 900;
 const LETTER_DURATION_MS = 450;
 
 const segmenter = new Intl.Segmenter('it');
 // Splits by grapheme, so that emoji stay in one piece.
 const letters = (word: string) => Array.from(segmenter.segment(word), (part) => part.segment);
+const letterDelay = (length: number) => Math.min(LETTER_DELAY_MS, MAX_STAGGER_MS / length);
+
+const ALL_PHRASES = [...new Set([DEFAULT_PHRASE, ...EXTRA_PHRASES])];
 
 function pickExtra(previous: string) {
-    const options = EXTRA_PHRASES.filter((phrase) => phrase !== previous);
-    return options[Math.floor(Math.random() * options.length)];
+    const extras = ALL_PHRASES.filter((phrase) => phrase !== DEFAULT_PHRASE);
+    const fresh = extras.filter((phrase) => phrase !== previous);
+    const options = fresh.length > 0 ? fresh : extras;
+    return options[Math.floor(Math.random() * options.length)] ?? DEFAULT_PHRASE;
 }
 
 export function FooterPhrase() {
@@ -31,7 +38,8 @@ export function FooterPhrase() {
     useEffect(() => {
         let id: ReturnType<typeof setTimeout>;
         if (leaving) {
-            const exitTime = letters(phrase).length * LETTER_DELAY_MS + LETTER_DURATION_MS;
+            const length = letters(phrase).length;
+            const exitTime = length * letterDelay(length) + LETTER_DURATION_MS;
             id = setTimeout(() => {
                 const next = isDefault ? pickExtra(lastExtra) : DEFAULT_PHRASE;
                 if (isDefault) setLastExtra(next);
@@ -50,11 +58,12 @@ export function FooterPhrase() {
     const words = phrase.split(' ').map(letters);
     // Position of each word's first letter in the phrase, to stagger the animation.
     const offsets = words.map((_, i) => words.slice(0, i).reduce((sum, w) => sum + w.length, 0));
+    const delay = letterDelay(letters(phrase).length);
 
     return (
-        <p className="grid text-center text-sm sm:text-right">
+        <p className="grid items-center text-center text-sm text-balance">
             {/* Invisible copies reserve the room of the longest phrase, so nothing jumps. */}
-            {[DEFAULT_PHRASE, ...EXTRA_PHRASES].map((text) => (
+            {ALL_PHRASES.map((text) => (
                 <span key={text} aria-hidden="true" className="invisible col-start-1 row-start-1">
                     {text}
                 </span>
@@ -82,7 +91,7 @@ export function FooterPhrase() {
                                               : ''
                                     }`}
                                     style={{
-                                        animationDelay: `${(offsets[w] + i) * LETTER_DELAY_MS}ms`,
+                                        animationDelay: `${(offsets[w] + i) * delay}ms`,
                                         animationDuration: `${LETTER_DURATION_MS}ms`,
                                     }}
                                 >
