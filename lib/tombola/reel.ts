@@ -7,22 +7,35 @@ export interface Spin {
 }
 
 const REEL_LENGTH = 16;
-/** The reel repeats itself when fewer numbers than this can still come out. */
-const MIN_POOL_SIZE = 6;
+const ALL_NUMBERS = Array.from({ length: 90 }, (_, i) => i + 1);
+
+const pick = (numbers: number[]) => numbers[Math.floor(Math.random() * numbers.length)];
 
 export function createSpin(target: number, drawn: number[]): Spin {
-    const all = Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => n !== target);
-    const remaining = all.filter((n) => !drawn.includes(n));
-    // Only numbers that can still come out flash by, as long as there are enough of them.
-    const pool = remaining.length < MIN_POOL_SIZE ? all : remaining;
+    // Only numbers still in the bag flash by.
+    const pool = ALL_NUMBERS.filter((n) => !drawn.includes(n));
+    const shuffled: number[] = [];
 
-    const numbers: (number | null)[] = [drawn.at(-1) ?? null];
-    while (numbers.length < REEL_LENGTH) {
-        const next = pool[Math.floor(Math.random() * pool.length)];
-        if (next !== numbers.at(-1)) numbers.push(next);
+    // The last number in the bag leaves nothing to shuffle through.
+    if (pool.length > 1) {
+        // A varying length, so that counting the steps doesn't tell where the reel will stop.
+        const length = REEL_LENGTH + Math.floor(Math.random() * 3);
+        // Filled from the target backwards, so that neighbours always differ.
+        let next = target;
+        while (shuffled.length < length - 1) {
+            next = pick(pool.filter((n) => n !== next));
+            shuffled.unshift(next);
+        }
     }
-    numbers.push(target);
-    return { numbers, step: 0 };
+
+    return { numbers: [drawn.at(-1) ?? null, ...shuffled, target], step: 0 };
+}
+
+/** The number to light up on the tabellone while the reel turns. */
+export function spotlightOf({ numbers, step }: Spin): number | null {
+    // It holds back during the final tip, so the board doesn't reveal the target before the reel does.
+    const index = Math.min(step, numbers.length - 2);
+    return index > 0 ? numbers[index] : null;
 }
 
 export function stepDuration({ numbers }: Spin, step: number): number {

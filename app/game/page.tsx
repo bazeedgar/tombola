@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import TombolaGame from '@/lib/tombola/game';
-import { createSpin, type Spin, stepDuration } from '@/lib/tombola/reel';
+import { createSpin, type Spin, spotlightOf, stepDuration } from '@/lib/tombola/reel';
 import { useWakeLock } from '@/lib/use-wake-lock';
 import { useGameGuard } from '@/lib/game-guard';
 import { neapolitan_smorfia, sicilian_smorfia } from '@/lib/tombola/smorfia';
@@ -197,7 +197,7 @@ export default function GamePage() {
                         <Tabellone
                             extractedNumbers={extractedNumbers}
                             lastNumber={lastNumber}
-                            spotlight={spin && spin.step > 0 ? spin.numbers[spin.step] : null}
+                            spotlight={spin ? spotlightOf(spin) : null}
                         />
                     </section>
 

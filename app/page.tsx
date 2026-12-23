@@ -8,11 +8,10 @@ export default function Home() {
             <section className="w-full max-w-7xl mx-auto px-4 py-10 lg:px-6 lg:py-16">
                 <div className="mb-8 text-center lg:mb-14">
                     <h2 className="mb-4 font-display text-4xl font-bold tracking-tight text-balance text-cream sm:text-6xl">
-                        Benvenuto a <span className="text-gold italic">Tombola</span>
+                        Gioca a <span className="text-gold italic">Tombola</span>
                     </h2>
                     <p className="mx-auto max-w-xl text-base text-balance text-cream/65 sm:text-lg">
-                        Gioca a Tombola online o crea e stampa schede personalizzate per il tuo
-                        evento
+                        Gioca online o crea e stampa schede personalizzate per il tuo evento
                     </p>
                 </div>
 
@@ -29,7 +28,7 @@ export default function Home() {
                         href="/game"
                         icon={<GameIcon />}
                         title="Gioca Online"
-                        description="Estrai i numeri della tombola in tempo reale. Perfetto per giocare con amici e famiglia online."
+                        description="Estrai i numeri in tempo reale. Perfetto per giocare con amici e famiglia online."
                         cta="Inizia a giocare"
                     />
                 </div>

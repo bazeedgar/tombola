@@ -6,14 +6,13 @@ export default function Footer() {
     const repoUrl = 'https://github.com/gerzin/tombola';
     return (
         <footer className="border-t border-white/10 bg-black px-6 py-2 text-white print:hidden">
-            {/* Two equal columns keep the logo in place while the phrase changes. */}
-            <div className="max-w-7xl mx-auto flex flex-col items-center sm:grid sm:grid-cols-2 sm:gap-4">
-                <div className="w-full sm:justify-self-end">
+            <div className="max-w-7xl mx-auto flex flex-col items-center lg:grid lg:grid-cols-[108px_1fr_108px] lg:gap-4">
+                <div className="w-full lg:col-start-2">
                     <FooterPhrase />
                 </div>
                 <a
                     href={repoUrl}
-                    className="inline-block justify-self-start transition-opacity hover:opacity-80"
+                    className="inline-block transition-opacity hover:opacity-80 lg:col-start-3"
                 >
                     <Image
                         src={assetPath('/GitHub_Lockup_White_Clearspace.svg')}
