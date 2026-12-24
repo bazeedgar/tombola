@@ -116,24 +116,33 @@
 }
 
 /* The dark stage behind every page: a soft tombola-red light from the top.
-   It is see-through, so the animated background shows under it. */
+   With the winter background it is see-through, so the hills show under it. */
 @utility bg-stage {
+    background-color: var(--color-ink);
     background-image:
         radial-gradient(70rem 34rem at 50% -8rem, rgb(122 14 44 / 0.65), transparent 70%),
         radial-gradient(40rem 30rem at 100% 100%, rgb(122 14 44 / 0.18), transparent 70%);
+
+    :root:has([data-winter]) & {
+        background-color: transparent;
+    }
 }
 
 @utility panel {
     border: 1px solid rgb(248 240 223 / 0.09);
     border-radius: var(--radius-3xl);
-    /* Almost solid, so the hills behind don't disturb the numbers. */
-    background-color: rgb(30 18 20 / 0.92);
+    background-color: rgb(248 240 223 / 0.035);
     box-shadow:
         0 24px 48px -24px rgb(0 0 0 / 0.7),
         inset 0 1px 0 rgb(248 240 223 / 0.05);
+
+    /* Almost solid, so the hills behind don't disturb the numbers. */
+    :root:has([data-winter]) & {
+        background-color: rgb(30 18 20 / 0.92);
+    }
 }
 
-/* No background here: it would cover the animated background, which sits behind the body. */
+/* No background here: it would cover the winter background, which sits behind the body. */
 body {
     color: var(--color-cream);
 }

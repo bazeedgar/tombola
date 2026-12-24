@@ -3,6 +3,14 @@
 import { useSyncExternalStore } from 'react';
 import { Snowfall } from './snowfall';
 
+/** The winter scene is shown from 20 December to 10 January, both included. */
+const isWinterSeason = () => {
+    const today = new Date();
+    const month = today.getMonth();
+    const day = today.getDate();
+    return (month === 11 && day >= 20) || (month === 0 && day <= 10);
+};
+
 const isChristmas = () => {
     const today = new Date();
     return today.getMonth() === 11 && today.getDate() === 25;
@@ -56,15 +64,22 @@ function Tree({ x, y, size }: (typeof TREES)[number]) {
     );
 }
 
-/** The scene behind every page: snowy hills and falling snow. On Christmas Day the trees appear. */
+/**
+ * The scene behind every page during the holidays: snowy hills and falling snow.
+ * On Christmas Day the trees appear.
+ */
 export function WinterBackground() {
     // The pages are built ahead of time, so the date is only known in the browser.
+    const winterSeason = useSyncExternalStore(neverChanges, isWinterSeason, () => false);
     const christmas = useSyncExternalStore(neverChanges, isChristmas, () => false);
+
+    if (!winterSeason) return null;
 
     return (
         <>
             <div
                 aria-hidden="true"
+                data-winter
                 className="pointer-events-none fixed inset-0 -z-10 bg-ink print:hidden"
             >
                 <svg
